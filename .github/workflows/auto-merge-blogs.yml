@@ -2,7 +2,8 @@ name: Publish blog post and merge to main
 
 # Fires when the blog-writer agent pushes a branch matching blog/<slug>.
 # Sequence: install deps → run seed script (publishes to Sanity, uploads cover image)
-#         → fast-forward / merge into main → delete blog branch → dispatch deploy.
+#         → fast-forward / merge into main → delete blog branch.
+# The push to main triggers the Cloud Build deploy (and blog content is already live via Sanity).
 # Secrets live in repo settings — agent never sees them, locally or remotely.
 
 on:
@@ -12,7 +13,6 @@ on:
 
 permissions:
   contents: write
-  actions: write   # needed to dispatch deploy workflow
 
 concurrency:
   group: auto-merge-blogs
@@ -76,11 +76,3 @@ jobs:
       - name: Delete merged blog branch
         if: success()
         run: git push origin --delete "${GITHUB_REF_NAME}" || true
-
-      - name: Trigger deploy workflow
-        if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh workflow run deploy.yml --ref main \
-            || echo "WARN: deploy dispatch failed — deploy.yml may need workflow_dispatch trigger"
