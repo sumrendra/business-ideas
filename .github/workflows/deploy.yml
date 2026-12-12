@@ -1,9 +1,13 @@
-name: Build & Deploy to Cloud Run
+name: Build & Deploy to Cloud Run (manual fallback)
+
+# NOT the production pipeline. Production deploys via a Cloud Build trigger
+# (cloudbuild.yaml) on every push to main — see docs/DEPLOYMENT.md.
+# This workflow is manual-only and needs the GitHub secrets GCP_PROJECT_ID,
+# WIF_PROVIDER and WIF_SERVICE_ACCOUNT (not currently set). It used to run on
+# every push to main and always failed at the auth step, showing a false red X.
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:   # allows auto-merge-blogs.yml to trigger a deploy after merging
+  workflow_dispatch:
 
 env:
   PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}

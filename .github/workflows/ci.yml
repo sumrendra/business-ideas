@@ -1,0 +1,46 @@
+name: CI
+
+# Gate for every change headed to main. Mirrors the local pre-push gate:
+#   npx tsc --noEmit && npm run build
+# Make "Typecheck & build" a required status check on main (see docs/DEPLOYMENT.md §4).
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      # Same install mode as the Dockerfile (canvas is optional + skipped there)
+      - name: Install dependencies
+        run: npm ci --omit=optional
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # Static generation fetches content from Sanity, so the public vars are needed.
+      - name: Build
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+          NEXT_PUBLIC_SANITY_DATASET: ${{ secrets.NEXT_PUBLIC_SANITY_DATASET }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
