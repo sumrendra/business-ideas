@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) when working in this repository. Read this first; deeper docs are linked at the bottom.
+Guidance for Claude Code (claude.ai/code) when working in this repository. Read this first, then **`docs/PROJECT-STATUS.md`** (current state, open issues, decisions); deeper docs are linked at the bottom.
 
 **What this is:** businessideas.live — an India-only entrepreneur knowledge platform (business ideas, startups database, funding/compliance tools, blog). Next.js 15 App Router + Sanity v3 CMS, deployed as a container on Google Cloud Run (`asia-south1`), fronted by Cloudflare.
 
@@ -92,6 +92,7 @@ Schema changes (`sanity/schemas/*`): the Studio is part of this app, so deploy t
 - Cloudflare proxies `businessideas.live` (DNS + CDN); no cache purge is normally needed after deploy.
 
 ## Other docs
+- `docs/PROJECT-STATUS.md` — **living handoff**: verified state, open issues (e.g. missing `DATABASE_URL` on Cloud Run), decisions made. Update it when any of that changes.
 - `docs/DEPLOYMENT.md` — GCP architecture, verifying deploys, rollback, smoke tests, audit findings.
 - `scripts/gcp-audit.sh` — read-only script that snapshots the real GCP state (run it once you have `gcloud`).
 - `PRODUCT.md`, `DESIGN.md` — product strategy and design system.
