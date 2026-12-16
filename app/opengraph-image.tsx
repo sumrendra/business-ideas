@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'BusinessIdeas.live — 300+ validated business ideas in India'
+export const alt = 'BusinessIdeas.live — business ideas in India with real costs and setup steps'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -49,7 +49,7 @@ export default async function Image() {
           }}
         >
           <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1.05, maxWidth: 1000, display: 'flex' }}>
-            300+ validated business ideas in India
+            Business ideas in India, with real costs and setup steps
           </div>
           <div style={{ marginTop: 28, fontSize: 32, fontWeight: 500, opacity: 0.9, display: 'flex' }}>
             Setup costs · unit economics · competitor data · funding routes

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { readClient } from '@/lib/sanity/client'
 import { STARTUP_BY_SLUG_QUERY, STARTUP_SLUGS_QUERY } from '@/lib/sanity/queries'
+import { clip, isStartupIndexable } from '@/lib/seo'
 import type { Startup } from '@/lib/sanity/types'
 import {
   STARTUP_STAGE_LABELS,
@@ -29,12 +30,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     { next: { tags: ['startups', `startup:${slug}`] } },
   )
   if (!s) return { title: 'Startup not found' }
-  const title = s.seo_title ?? `${s.name} — ${s.tagline ?? 'Indian Startup Profile'}`
-  const description =
-    s.seo_description ?? s.short_description ?? `${s.name}: revenue, funding, founders, and timeline.`
+  const title = clip(s.seo_title ?? `${s.name} — ${s.tagline ?? 'Indian Startup Profile'}`, 60)
+  let description = s.seo_description ?? s.short_description ?? ''
+  if (description.length < 80) {
+    // Short or missing descriptions make weak search snippets; pad with what the page offers.
+    const lead = description ? description.replace(/\.?\s*$/, '. ') : `${s.name} is an Indian startup. `
+    description = `${lead}Funding, revenue, founders and timeline.`
+  }
+  description = clip(description, 160)
   return {
-    title: title.slice(0, 60),
-    description: description.slice(0, 160),
+    title,
+    description,
+    // Thin profiles stay reachable for visitors but are kept out of Google's index and sitemap.
+    robots: isStartupIndexable(s) ? undefined : { index: false, follow: true },
     alternates: { canonical: `${BASE}/startups/${s.slug}` },
     openGraph: {
       title,

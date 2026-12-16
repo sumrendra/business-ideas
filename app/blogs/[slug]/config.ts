@@ -24,7 +24,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'small-business-ideas-low-budget': {
     title: 'Small Business Ideas with Low Budget in India 2026',
     h1: 'Small Business Ideas with Low Budget in India',
-    description: 'Start a profitable small business in India with low investment. Browse 100+ ideas under ₹5 lakh with step-by-step setup guides and profit projections.',
+    description: 'Start a profitable small business in India with low investment. Browse ideas under ₹5 lakh with step-by-step setup guides and profit projections.',
     intro: 'You don\'t need a large investment to start a successful business in India. These low-budget small business ideas are perfect for first-time entrepreneurs who want to minimise risk.',
     filters: { budget: 'under_1l' },
   },

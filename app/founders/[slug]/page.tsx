@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { readClient } from '@/lib/sanity/client'
 import { FOUNDER_BY_SLUG_QUERY, FOUNDER_SLUGS_QUERY } from '@/lib/sanity/queries'
+import { clip, isFounderIndexable } from '@/lib/seo'
 import type { StartupFounder, Startup } from '@/lib/sanity/types'
 
 const BASE = 'https://businessideas.live'
@@ -25,9 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   )
   if (!f) return { title: 'Founder not found' }
   const startupNames = (f.startups ?? []).map((s) => s.name).slice(0, 3).join(', ')
+  const description =
+    f.short_bio ??
+    `${f.name} — Indian startup founder${startupNames ? `, behind ${startupNames}` : ''}. Background, companies and key facts.`
   return {
-    title: `${f.name}${startupNames ? ` — founder of ${startupNames}` : ' — Indian founder profile'}`,
-    description: f.short_bio ?? `Profile of ${f.name} — Indian startup founder.`,
+    title: clip(`${f.name}${startupNames ? ` — founder of ${startupNames}` : ' — Indian founder profile'}`, 60),
+    description: clip(description, 160),
+    // Only founders with a real bio are worth indexing; the rest stay reachable but noindex.
+    robots: isFounderIndexable(f) ? undefined : { index: false, follow: true },
     alternates: { canonical: `${BASE}/founders/${f.slug}` },
   }
 }

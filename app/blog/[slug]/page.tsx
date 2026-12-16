@@ -452,7 +452,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
               <Link href="/blog" className="btn-outline">← Back to Blogs</Link>
               <Link href="/business-ideas" className="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
-                Browse <span className="mx-1 tabular-nums">298</span> Business Ideas →
+                Browse Business Ideas →
               </Link>
             </div>
           </div>

@@ -16,7 +16,7 @@ const collectionPageSchema = {
   '@type': 'CollectionPage',
   name: 'Business Ideas in India',
   url: 'https://businessideas.live/business-ideas/',
-  description: 'Explore 500+ business ideas in India filtered by investment, category, scalability, and profit potential.',
+  description: 'Explore business ideas in India filtered by investment, category, scalability, and profit potential.',
   isPartOf: {
     '@type': 'WebSite',
     name: 'BusinessIdeas.live',
@@ -62,12 +62,12 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   return {
     title: 'Browse Business Ideas in India – Filter by Budget, Sector & Difficulty',
     description:
-      'Explore 500+ business ideas in India filtered by investment, category, scalability, and profit potential. Find the right opportunity for you.',
+      'Explore business ideas in India filtered by investment, category, scalability, and profit potential. Find the right opportunity for you.',
     alternates: { canonical: 'https://businessideas.live/business-ideas/' },
     robots: isFiltered ? { index: false, follow: true } : undefined,
     openGraph: {
       title: 'Browse Business Ideas in India – Filter by Budget, Sector & Difficulty',
-      description: 'Explore 500+ business ideas filtered by investment, category, scalability, and profit potential.',
+      description: 'Explore business ideas filtered by investment, category, scalability, and profit potential.',
       url: 'https://businessideas.live/business-ideas/',
       type: 'website',
     },
@@ -158,7 +158,7 @@ export default async function IdeasPage({ searchParams }: PageProps) {
       <section className="border-b border-line dark:border-line-dark">
         <div className="mx-auto max-w-7xl px-4 py-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-600">
-            Opportunities — <span className="tabular-nums">298</span> curated business ideas
+            Opportunities — curated business ideas
           </p>
           <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink dark:text-paper-dark">Find the right business idea for you</h1>
           <p className="mt-2 text-sm text-ink-soft dark:text-paper-dark">

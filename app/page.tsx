@@ -16,13 +16,13 @@ import { Ld, faqSchema } from '@/lib/jsonld'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Business Suggestions in India – Low Investment, High Profit & Startup Guides 2026 | Business Ideas',
+  title: 'Business Ideas in India 2026 – Low Investment & High Profit',
   description:
-    'Discover 300+ business ideas in India with filters by investment, profit, and difficulty. Get cost, setup steps, and funding options to start today. Business ideas for small business. Enquire Today',
+    'Find business ideas in India filtered by investment, profit and difficulty. Get costs, setup steps and funding options to start today.',
   alternates: { canonical: 'https://businessideas.live/' },
   openGraph: {
-    title: 'Business Suggestions in India – Low Investment, High Profit & Startup Guides 2026',
-    description: 'Discover 300+ business ideas in India with filters by investment, profit, and difficulty.',
+    title: 'Business Ideas in India 2026 – Low Investment & High Profit',
+    description: 'Find business ideas in India filtered by investment, profit and difficulty, with costs, setup steps and funding options.',
     url: 'https://businessideas.live/',
     type: 'website',
   },
@@ -56,7 +56,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-5xl px-4 py-20 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark-raised px-3 py-1 text-xs font-medium text-ink-soft dark:text-slate-400">
             <span className="h-1.5 w-1.5 rounded-full bg-positive" />
-            <span className="tabular-nums">298</span> validated ideas · updated weekly
+            Researched business ideas · updated weekly
           </div>
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-ink dark:text-slate-100 sm:text-5xl lg:text-6xl">
             Find your next <RotatingText />
@@ -78,7 +78,7 @@ export default async function HomePage() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-indigo-400">Opportunities</p>
-                  <p className="mt-1 text-base font-semibold text-ink dark:text-slate-100"><span className="tabular-nums">298</span> validated ideas</p>
+                  <p className="mt-1 text-base font-semibold text-ink dark:text-slate-100">Researched business ideas</p>
                   <p className="mt-1 text-sm text-ink-soft dark:text-slate-400">Filter by budget, sector and difficulty</p>
                 </div>
                 <span className="text-ink-soft group-hover:text-brand-600 transition-colors">→</span>
@@ -113,7 +113,7 @@ export default async function HomePage() {
               <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-ink dark:text-slate-100">Featured ideas</h2>
             </div>
             <Link href="/business-ideas" className="hidden sm:inline-flex text-sm font-medium text-brand-600 dark:text-indigo-400 hover:underline">
-              View all <span className="tabular-nums">298</span> →
+              Browse all ideas →
             </Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -122,7 +122,7 @@ export default async function HomePage() {
             ))}
           </div>
           <div className="mt-8 text-center sm:hidden">
-            <Link href="/business-ideas" className="btn-outline text-sm">View all <span className="tabular-nums">298</span> →</Link>
+            <Link href="/business-ideas" className="btn-outline text-sm">Browse all ideas →</Link>
           </div>
         </section>
       )}

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE}/sectors` },
   openGraph: {
     title: 'Business Ideas by Industry Sector | businessideas.live',
-    description: 'Browse 298 vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
+    description: 'Browse vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
     url: `${BASE}/sectors`,
     siteName: 'businessideas.live',
     type: 'website',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@businessideaslive',
     title: 'Business Ideas by Industry Sector | businessideas.live',
-    description: 'Browse 298 vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
+    description: 'Browse vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
   },
 }
 
@@ -81,8 +81,6 @@ export default async function SectorsPage() {
     }
   }
 
-  const totalIdeas = ideas.length
-
   const breadcrumb = breadcrumbSchema([
     { name: 'Home', url: 'https://businessideas.live/' },
     { name: 'Sectors', url: 'https://businessideas.live/sectors' },
@@ -98,7 +96,7 @@ export default async function SectorsPage() {
           Browse business ideas by sector
         </h1>
         <p className="mt-3 text-lg text-ink-soft dark:text-paper-dark">
-          <span className="tabular-nums">{SECTORS.length}</span> industries · <span className="tabular-nums">{totalIdeas}</span> validated ideas, all tailored for the Indian market.
+          Business ideas across <span className="tabular-nums">{SECTORS.length}</span> industries, all tailored for the Indian market.
         </p>
       </header>
 

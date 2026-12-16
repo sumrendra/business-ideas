@@ -9,6 +9,7 @@ import {
   ALL_POSTS_FOR_LINKING_QUERY,
 } from '@/lib/sanity/queries'
 import { urlFor } from '@/lib/sanity/image'
+import { ideaTitle } from '@/lib/seo'
 import type { Idea, Post } from '@/lib/sanity/types'
 import {
   BUDGET_LABELS, MARKET_SATURATION_LABELS, DIFFICULTY_LABELS,
@@ -244,12 +245,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const idea = await client.fetch<Idea | null>(IDEA_BY_SLUG_QUERY, { slug })
   if (!idea) return {}
+  const pageTitle = idea.seo_title || ideaTitle(idea.title)
   return {
-    title: idea.seo_title || idea.title,
+    title: pageTitle,
     description: idea.seo_description || idea.description,
     alternates: { canonical: `${BASE}/business-ideas/${slug}` },
     openGraph: {
-      title: idea.seo_title || idea.title,
+      title: pageTitle,
       description: idea.seo_description || idea.description,
       url: `${BASE}/business-ideas/${slug}`,
       images: idea.cover_image
@@ -258,7 +260,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: 'summary_large_image',
-      title: idea.seo_title || idea.title,
+      title: pageTitle,
       description: idea.seo_description || idea.description,
     },
   }
@@ -335,7 +337,7 @@ export default async function IdeaPage({ params }: PageProps) {
           <header className="mb-10 max-w-3xl">
             <h1 className="text-3xl font-bold text-ink dark:text-paper-dark sm:text-4xl">{cat.h1}</h1>
             <p className="mt-4 text-lg text-ink-soft dark:text-paper-dark leading-relaxed">{cat.intro}</p>
-            <p className="mt-3 text-sm text-ink-soft dark:text-paper-dark"><span className="tabular-nums">{ideas.length}</span> validated ideas</p>
+            <p className="mt-3 text-sm text-ink-soft dark:text-paper-dark">Researched ideas for the Indian market</p>
           </header>
 
           {/* Ideas grid */}

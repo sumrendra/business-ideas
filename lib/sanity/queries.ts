@@ -1,4 +1,5 @@
 import { groq } from 'next-sanity'
+import { STARTUP_INDEXABLE_GROQ, FOUNDER_INDEXABLE_GROQ } from '@/lib/seo'
 
 // ─── Shared projection fragments ─────────────────────────────────────────────
 
@@ -601,6 +602,22 @@ export const RECENT_STARTUPS_QUERY = groq`
   *[_type == "startup" && defined(published_at)]
   | order(coalesce(last_updated_at, published_at) desc)[0...6] {
     ${STARTUP_CARD_FIELDS}
+  }
+`
+
+// Sitemap-only: just the profiles worth indexing (see lib/seo.ts). The plain
+// *_SLUGS_QUERY constants above are still used by generateStaticParams.
+export const STARTUP_SITEMAP_QUERY = groq`
+  *[_type == "startup" && defined(slug.current) && ${STARTUP_INDEXABLE_GROQ}] {
+    "slug": slug.current,
+    "lastmod": coalesce(_updatedAt, last_updated_at, _createdAt)
+  }
+`
+
+export const FOUNDER_SITEMAP_QUERY = groq`
+  *[_type == "startupFounder" && defined(slug.current) && ${FOUNDER_INDEXABLE_GROQ}] {
+    "slug": slug.current,
+    "lastmod": coalesce(_updatedAt, last_updated_at, _createdAt)
   }
 `
 
