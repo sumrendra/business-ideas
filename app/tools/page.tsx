@@ -68,7 +68,7 @@ const TOOLS = [
   {
     href: '/dpiit-lookup',
     label: 'DPIIT Competitor Lookup',
-    description: '300+ DPIIT-recognized startups — filter by sector, state, and funding stage. See who\'s already in any space before you start.',
+    description: 'DPIIT-recognized startups — filter by sector, state, and funding stage. See who\'s already in any space before you start.',
     badge: 'Intelligence',
   },
   {

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { PortableText } from '@portabletext/react'
 import { client } from '@/lib/sanity/client'
 import { POST_BY_SLUG_QUERY, POLICY_PULSE_SLUGS_QUERY, RELATED_POSTS_QUERY } from '@/lib/sanity/queries'
+import { clip } from '@/lib/seo'
 import { urlFor } from '@/lib/sanity/image'
 import type { Post } from '@/lib/sanity/types'
 import ShareButtons from '@/components/ShareButtons'
@@ -71,14 +72,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const post = await client.fetch<Post | null>(POST_BY_SLUG_QUERY, { slug })
   if (!post) return {}
-  const title = post.seo_title || post.title
-  const description = post.seo_description || post.excerpt || ''
+  // Titles are often full press-release headlines (some 1000+ chars): keep <title> and snippet sane.
+  const title = clip(post.seo_title || post.title, 65)
+  const description = clip(post.seo_description || post.excerpt || '', 155)
   const ogImage = post.cover_image
     ? urlFor(post.cover_image).width(1200).height(630).url()
     : `${BASE}/og-blog.png`
   return {
     title,
     description,
+    // These republish public press releases (duplicate content): readable, but not for Google's index.
+    robots: { index: false, follow: true },
     alternates: { canonical: `${BASE}/policy-pulse/${slug}` },
     openGraph: {
       title, description,
@@ -321,7 +325,7 @@ export default async function PolicyPulsePostPage({ params }: PageProps) {
             <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
               <Link href="/policy-pulse" className="btn-outline">← Back to Policy Pulse</Link>
               <Link href="/business-ideas" className="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
-                Browse <span className="mx-1 tabular-nums">298</span> Business Ideas →
+                Browse Business Ideas →
               </Link>
             </div>
           </div>

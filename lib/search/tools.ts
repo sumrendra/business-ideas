@@ -70,7 +70,7 @@ export const TOOLS_CATALOG: ToolSearchDoc[] = [
     slug: 'dpiit-lookup',
     href: '/dpiit-lookup',
     title: 'DPIIT Competitor Lookup',
-    description: '300+ DPIIT-recognized startups — filter by sector, state, funding stage.',
+    description: 'DPIIT-recognized startups — filter by sector, state, funding stage.',
     keywords: ['dpiit', 'startup', 'recognized', 'lookup', 'competitor', 'india'],
   },
   {

@@ -27,11 +27,8 @@ export async function GET() {
   // /blogs/ landing pages (SEO keyword list pages)
   const landingUrls = ALL_SLUGS.map(slug => url(`${BASE}/blogs/${slug}`, today, '0.9'))
 
-  // /policy-pulse/[slug] — canonical URLs for policy pulse articles
-  const policyUrls = policySlugsList.map(p => {
-    const date = p.lastmod ? p.lastmod.split('T')[0] : today
-    return url(`${BASE}/policy-pulse/${p.slug}`, date, '0.8')
-  })
+  // /policy-pulse/[slug] pages republish public press releases and are noindex, so they are
+  // deliberately NOT listed here. (policySlugSet below still keeps them out of the /blog/ list.)
 
   // /blog/[slug] — regular blog posts only (no landing pages, no policy-pulse)
   const blogUrls = postSlugs
@@ -41,7 +38,7 @@ export async function GET() {
       return url(`${BASE}/blog/${p.slug}`, date, '0.8')
     })
 
-  const allUrls = [...landingUrls, ...policyUrls, ...blogUrls].join('\n')
+  const allUrls = [...landingUrls, ...blogUrls].join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

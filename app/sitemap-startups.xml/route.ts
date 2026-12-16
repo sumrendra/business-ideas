@@ -1,5 +1,5 @@
 import { readClient } from '@/lib/sanity/client'
-import { STARTUP_SLUGS_QUERY, FOUNDER_SLUGS_QUERY } from '@/lib/sanity/queries'
+import { STARTUP_SITEMAP_QUERY, FOUNDER_SITEMAP_QUERY } from '@/lib/sanity/queries'
 
 const BASE = 'https://businessideas.live'
 
@@ -17,13 +17,14 @@ function url(loc: string, lastmod: string, priority = '0.7') {
  *
  * Registered via app/sitemap.xml/route.ts sitemap-index (separate edit).
  * Does NOT touch /business-ideas/, /blog/, /blogs/, or any existing URL.
+ * Lists only profiles that are indexable (see lib/seo.ts); thin ones are noindex.
  */
 export async function GET() {
   const today = new Date().toISOString().split('T')[0]
 
   const [startupSlugs, founderSlugs] = await Promise.all([
-    readClient.fetch<{ slug: string; lastmod: string }[]>(STARTUP_SLUGS_QUERY, {}, { cache: 'no-store' }),
-    readClient.fetch<{ slug: string; lastmod: string }[]>(FOUNDER_SLUGS_QUERY, {}, { cache: 'no-store' }),
+    readClient.fetch<{ slug: string; lastmod: string }[]>(STARTUP_SITEMAP_QUERY, {}, { cache: 'no-store' }),
+    readClient.fetch<{ slug: string; lastmod: string }[]>(FOUNDER_SITEMAP_QUERY, {}, { cache: 'no-store' }),
   ])
 
   const startupUrls = startupSlugs.map((s) => {

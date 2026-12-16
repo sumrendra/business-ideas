@@ -12,11 +12,11 @@ const GA_ID = 'G-47YBE53LVP'
 export const metadata: Metadata = {
   metadataBase: new URL('https://businessideas.live'),
   title: {
-    default: 'Business Suggestions in India – Low Investment, High Profit & Startup Guides 2026 | Business Ideas',
+    default: 'Business Ideas in India 2026 – Low Investment & High Profit',
     template: '%s',
   },
   description:
-    'Discover 300+ business ideas in India with filters by investment, profit, and difficulty. Get cost, setup steps, and funding options to start today. Business ideas for small business. Enquire Today',
+    'Find business ideas in India filtered by investment, profit and difficulty. Get costs, setup steps and funding options to start today.',
   keywords: [
     'business ideas',
     'business suggestions',

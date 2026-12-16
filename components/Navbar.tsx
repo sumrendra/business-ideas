@@ -33,7 +33,7 @@ const NAV: NavItem[] = [
       {
         heading: 'Browse',
         links: [
-          { href: '/business-ideas', label: 'All business ideas', note: '298 validated, with real numbers' },
+          { href: '/business-ideas', label: 'All business ideas', note: 'Researched, with real numbers' },
           { href: '/sectors', label: 'By sector' },
           { href: '/business-ideas/under-1-lakh', label: 'Under ₹1 lakh' },
           { href: '/opportunity-finder', label: 'Opportunity finder' },
