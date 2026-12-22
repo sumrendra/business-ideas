@@ -1,3 +1,10 @@
+import { readFileSync } from 'node:fs'
+
+/** Old /blogs/ keyword pages that were merged into a guide or a category page. */
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+const retiredPages = readJson('./lib/retired-pages.json')
+const guides = readJson('./lib/guide-links.json')
+
 /** @type {import('next').NextConfig} */
 const config = {
   output: 'standalone',
@@ -22,9 +29,12 @@ const config = {
       { source: '/tender-search', destination: '/tools', permanent: false },
       { source: '/business-ideas/services',      destination: '/business-ideas/local-services', permanent: true },
       { source: '/business-ideas/under-50k',     destination: '/business-ideas/under-1-lakh',   permanent: true },
-      { source: '/business-ideas/for-women',     destination: '/business-ideas/for-beginners',  permanent: true },
-      { source: '/business-ideas/agritech',      destination: '/business-ideas',                permanent: true },
-      { source: '/business-ideas/manufacturing', destination: '/business-ideas',                permanent: true },
+      { source: '/business-ideas/for-women',     destination: '/blogs/business-ideas-for-women', permanent: true },
+      ...Object.entries(retiredPages).flatMap(([slug, destination]) => [
+        { source: `/blogs/${slug}`, destination, permanent: true },
+        { source: `/blog/${slug}`,  destination, permanent: true },
+      ]),
+      ...guides.map(({ slug }) => ({ source: `/blog/${slug}`, destination: `/blogs/${slug}`, permanent: true })),
     ]
   },
 }

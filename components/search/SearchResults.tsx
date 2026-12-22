@@ -159,7 +159,7 @@ function PostRow({
       value={`post:${result.item.slug}:${result.item.title}`}
       onSelect={() => {
         onSelect()
-        router.push(`/blogs/${result.item.slug}`)
+        router.push(`/blog/${result.item.slug}`)
       }}
       className="group flex items-center gap-3 rounded-xl px-3 py-2.5 cursor-pointer data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800/80 transition-colors"
     >
@@ -307,7 +307,7 @@ function DeepPostRow({
       value={`deep-post:${hit.slug}`}
       onSelect={() => {
         onSelect()
-        router.push(`/blogs/${hit.slug}`)
+        router.push(`/blog/${hit.slug}`)
       }}
       className="flex items-center gap-3 rounded-xl px-3 py-2.5 cursor-pointer data-[selected=true]:bg-slate-100 dark:data-[selected=true]:bg-slate-800/80 transition-colors"
     >

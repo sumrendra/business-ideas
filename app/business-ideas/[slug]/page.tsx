@@ -11,7 +11,9 @@ import {
 import { urlFor } from '@/lib/sanity/image'
 import { ideaTitle } from '@/lib/seo'
 import { inOrder, relatedGuideSlugs, relatedIdeaSlugs, type IdeaLinkItem } from '@/lib/related'
-import { LANDING_PAGES } from '@/app/blogs/[slug]/config'
+import { REPLACED_POST_SLUGS } from '@/lib/guides'
+import { shortFigure } from '@/lib/figures'
+import GuideLinks from '@/components/GuideLinks'
 import { INDUSTRY_SLUG, SEO_CATEGORIES } from '@/lib/categories'
 import type { Idea, Post } from '@/lib/sanity/types'
 import {
@@ -124,6 +126,12 @@ export default async function IdeaPage({ params }: PageProps) {
       { next: { tags: ['business-ideas'] } }
     )
 
+    const compared = ideas.filter((i) => i.setup_cost_range && i.gross_margin).slice(0, 8)
+    const listParams = new URLSearchParams(
+      Object.entries({ industry: cat.industry, budget: cat.budget, difficulty: cat.difficulty })
+        .filter((e): e is [string, string] => !!e[1]),
+    )
+
     const breadcrumb = breadcrumbSchema([
       { name: 'Home', url: BASE },
       { name: 'Business Ideas', url: `${BASE}/business-ideas` },
@@ -159,6 +167,40 @@ export default async function IdeaPage({ params }: PageProps) {
             <p className="mt-3 text-sm text-ink-soft dark:text-paper-dark">Researched ideas for the Indian market</p>
           </header>
 
+          {/* Costs at a glance */}
+          {compared.length >= 3 && (
+            <section className="mb-12 max-w-3xl">
+              <h2 className="mb-3 text-xl font-bold text-ink dark:text-paper-dark">Compare costs</h2>
+              <table className="w-full text-left text-sm text-ink dark:text-paper-dark">
+                <caption className="sr-only">Estimated setup cost, gross margin and break-even time for ideas on this page</caption>
+                <thead>
+                  <tr className="border-b border-line dark:border-line-dark text-ink-soft dark:text-slate-400">
+                    <th scope="col" className="py-2 pr-3 font-medium">Idea</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">Setup cost</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">Gross margin</th>
+                    <th scope="col" className="hidden py-2 font-medium sm:table-cell">Break-even</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compared.map((i) => (
+                    <tr key={i._id} className="border-b border-line dark:border-line-dark align-top">
+                      <th scope="row" className="py-3 pr-3 font-semibold">
+                        <Link href={`/business-ideas/${i.slug}`} className="hover:text-brand-700 dark:hover:text-brand-100">{i.title}</Link>
+                      </th>
+                      <td className="whitespace-nowrap py-3 pr-3 tabular-nums">{shortFigure(i.setup_cost_range!)}</td>
+                      <td className="py-3 pr-3 tabular-nums">{shortFigure(i.gross_margin!)}</td>
+                      <td className="hidden py-3 tabular-nums sm:table-cell">{i.breakeven_timeline ? shortFigure(i.breakeven_timeline) : 'Not estimated'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-3 text-sm text-ink-soft dark:text-slate-400">
+                All figures are estimates.{' '}
+                <Link href="/how-we-research" className="underline underline-offset-2 hover:text-brand-600">How we research</Link>
+              </p>
+            </section>
+          )}
+
           {/* Ideas grid */}
           {ideas.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -167,6 +209,14 @@ export default async function IdeaPage({ params }: PageProps) {
           ) : (
             <p className="text-ink-soft dark:text-paper-dark py-12 text-center">More ideas in this category coming soon.</p>
           )}
+
+          {ideas.length === 24 && (
+            <p className="mt-10 text-center">
+              <Link href={`/business-ideas?${listParams}`} rel="nofollow" className="btn-outline">See the full list →</Link>
+            </p>
+          )}
+
+          <GuideLinks heading="Find an idea that fits you" className="mt-16" />
 
           {/* Cross-links to other categories */}
           {cat.related.length > 0 && (
@@ -246,8 +296,7 @@ export default async function IdeaPage({ params }: PageProps) {
       { next: { tags: ['posts'] } }
     ),
   ])
-  // Posts with a /blogs/ landing page redirect there, so link to neither copy from here.
-  const allPostsForLinking = allPosts.filter((p) => !LANDING_PAGES[p.slug])
+  const allPostsForLinking = allPosts.filter((p) => !REPLACED_POST_SLUGS.includes(p.slug))
   const ideaSlugs = relatedIdeaSlugs(allIdeas, idea)
   const guideSlugs = relatedGuideSlugs(allPostsForLinking, idea)
 
