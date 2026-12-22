@@ -17,6 +17,12 @@ Last updated: **2026-12-12** · Verified against `main` @ `0dc5bf5`.
 
 ## 2. Open issues
 
+### ✅ Fixed 22 Dec 2026: redirects hidden by the Cloudflare Worker
+All traffic passes through a Cloudflare Worker that forwards to Cloud Run. It used `redirect: 'follow'`, so it followed the app's redirects itself and visitors got a 200 at the old address. It now uses `redirect: 'manual'` and also sends `http://` and `www.` to `https://businessideas.live`. The Worker is edited in the Cloudflare dashboard, not in this repo. After changing it, check that `/screener` returns 307 and `http://` returns 301.
+
+### Scheme limits
+Shared limits and their sources are in `lib/schemes.ts`; wording is in `components/SchemesFinder.tsx`. Entries with `checked: true` were confirmed on the date in `SCHEMES_CHECKED`. The other central schemes and all state schemes still need checking.
+
 ### 🔴 P1 — `DATABASE_URL` is not set on the Cloud Run service
 **Update 22 Dec 2026:** the pages that need it (`/tender-search`, `/screener`, `/capex-tracker`) now redirect temporarily to `/tools` and are out of the menus. The state lookup on idea pages was replaced with a link to `/incentives`. To bring a tool back, set the variable, then remove its redirect in `next.config.mjs` and restore its menu entries.
 

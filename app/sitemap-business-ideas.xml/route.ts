@@ -15,7 +15,7 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${url(`${BASE}/`, '1.0', 'daily', today)}
-${url(`${BASE}/business-ideas/`, '0.9', 'daily', today)}
+${url(`${BASE}/business-ideas`, '0.9', 'daily', today)}
 ${url(`${BASE}/sectors`, '0.9', 'weekly', today)}
 ${url(`${BASE}/get-funded`, '0.9', 'weekly', today)}
 ${url(`${BASE}/blog`, '0.9', 'daily', today)}
@@ -27,6 +27,11 @@ ${url(`${BASE}/compliance-map`, '0.7', 'weekly', today)}
 ${url(`${BASE}/export-finder`, '0.7', 'weekly', today)}
 ${url(`${BASE}/supply-chain`, '0.7', 'weekly', today)}
 ${url(`${BASE}/dpiit-lookup`, '0.7', 'weekly', today)}
+${url(`${BASE}/about`, '0.5', 'monthly')}
+${url(`${BASE}/how-we-research`, '0.5', 'monthly')}
+${url(`${BASE}/contact`, '0.4', 'monthly')}
+${url(`${BASE}/privacy`, '0.2', 'yearly')}
+${url(`${BASE}/terms`, '0.2', 'yearly')}
 </urlset>`
 
   return new Response(xml, {

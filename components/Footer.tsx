@@ -30,15 +30,25 @@ const SECTIONS = [
       { href: '/tools', label: 'All tools' },
     ],
   },
+  {
+    title: 'About',
+    links: [
+      { href: '/about', label: 'About us' },
+      { href: '/how-we-research', label: 'How we research' },
+      { href: '/contact', label: 'Contact' },
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/terms', label: 'Terms of use' },
+    ],
+  },
 ]
 
 export default function Footer() {
   return (
     <footer className="border-t border-line dark:border-line-dark bg-surface dark:bg-surface-dark">
       <div className="mx-auto max-w-7xl px-4 py-12">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 grid-cols-2 lg:grid-cols-5">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white font-bold text-sm">
                 BI
@@ -74,7 +84,7 @@ export default function Footer() {
 
         <div className="mt-10 border-t border-line dark:border-line-dark pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-soft/70 dark:text-slate-500">
           <span>© {new Date().getFullYear()} BusinessIdeas.live · All rights reserved.</span>
-          <span>Editorial estimates — not financial advice. <Link href="/funding-calculators" className="hover:text-brand-600 underline-offset-2 hover:underline">See disclaimer</Link></span>
+          <span>Our figures are estimates, not financial advice. <Link href="/terms" className="hover:text-brand-600 underline underline-offset-2">Read the terms</Link></span>
         </div>
       </div>
     </footer>

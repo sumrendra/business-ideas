@@ -15,7 +15,9 @@ export function articleSchema({
     ...(imageUrl && { image: imageUrl }),
     ...(datePublished && { datePublished }),
     ...(dateModified && { dateModified }),
-    author: { '@type': 'Person', name: author || 'BusinessIdeas.live' },
+    author: author && author !== 'BusinessIdeas.live'
+      ? { '@type': 'Person', name: author }
+      : { '@type': 'Organization', name: 'BusinessIdeas.live', url: `${BASE}/about` },
     publisher: {
       '@type': 'Organization',
       name: 'BusinessIdeas.live',

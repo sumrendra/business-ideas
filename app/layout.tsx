@@ -70,7 +70,7 @@ const orgSchema = {
   name: 'BusinessIdeas.live',
   url: 'https://businessideas.live/',
   logo: 'https://businessideas.live/logo.png',
-  sameAs: [],
+  publishingPrinciples: 'https://businessideas.live/how-we-research',
 }
 
 const websiteSchema = {
