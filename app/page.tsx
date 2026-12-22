@@ -46,7 +46,7 @@ export default async function HomePage() {
         { q: 'Which business can I start with under ₹1 lakh in India?', a: 'Service businesses like home cleaning, tiffin service, online tutoring, social media management, and content writing can all be started for under ₹1 lakh and generate ₹30,000–₹80,000/month.' },
         { q: 'What are the best business ideas for women in India?', a: 'Women-friendly business ideas in India include home-based tiffin service, online tutoring, beauty services, boutique fashion, digital marketing agency, and handcraft exports — all offering flexibility and profitability.' },
         { q: 'What is the most profitable small business in India?', a: 'High-margin small businesses include digital services (70–85% margin), online education (60–80%), and food delivery/tiffin services (50–65%). The best choice depends on your skills and local market.' },
-        { q: 'How do I get funding for a business in India?', a: 'Options include MUDRA loans (up to ₹10L without collateral, or ₹20L after repaying a Tarun loan), PMEGP subsidy (15–35% of project cost, check that applications are open), Stand-Up India (above ₹10L and up to ₹1Cr for women, SC and ST founders), and bank loans backed by CGTMSE guarantee.' },
+        { q: 'How do I get funding for a business in India?', a: 'Options include MUDRA loans (up to ₹10L without collateral, or ₹20L after repaying a Tarun loan), PMEGP subsidy (15–35% of project cost, new applications paused for now), Stand-Up India (above ₹10L and up to ₹1Cr for women, SC and ST founders), and bank loans backed by CGTMSE guarantee.' },
       ])} />
 
       {/* ── Hero ───────────────────────────────────────────────────────────── */}

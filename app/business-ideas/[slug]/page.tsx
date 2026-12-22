@@ -142,7 +142,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
     industry: 'Climate / Sustainability',
     faqs: [
       { q: 'What are the best green business ideas in India?', a: 'Top sustainability businesses include solar panel installation, EV charging station, organic vermicompost, e-waste recycling, sustainable packaging supply, and carbon credit consultancy.' },
-      { q: 'Are there government subsidies for green businesses in India?', a: 'Yes. PM Surya Ghar offers ₹75,000 crore in subsidies for solar, PM E-DRIVE provides 70–80% subsidy for EV charging, and PMEGP gives 15–35% subsidies for green manufacturing units.' },
+      { q: 'Are there government subsidies for green businesses in India?', a: 'Yes, but most do not go straight to a new business. PM Surya Ghar gives households a subsidy for rooftop solar, which creates work for installers. PM E-DRIVE supports public EV charging through government bodies, so a private operator has to win their tender. PMEGP gives a 15–35% subsidy to new units, but new applications are paused for now.' },
       { q: 'Is solar installation a profitable business in India?', a: 'Solar installation earns 20–30% on hardware and 60–70% on Annual Maintenance Contracts. A 3-person team can install 2–3 systems per month, generating ₹1.5–3L/month gross.' },
     ],
     related: ['local-services', 'medium-investment', 'for-beginners'],
@@ -182,7 +182,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
     faqs: [
       { q: 'What business can I start with ₹5 lakh in India?', a: 'With ₹5 lakh, you can start a small food manufacturing unit, an educational franchise, a digital marketing agency, a mobile repair shop, or a small clothing brand. Many achieve ROI within 12–18 months.' },
       { q: 'Which low investment business is most profitable in India?', a: 'Digital services (marketing agencies, freelancing), education, and food service businesses consistently deliver the highest ROI per rupee invested, with gross margins of 50–80%.' },
-      { q: 'How do I fund a ₹5–10 lakh business in India?', a: 'Options include personal savings, family, MUDRA Loan (collateral-free up to ₹10L), PMEGP subsidy (15–35% of project cost), or a small personal loan. Most lenders require a simple business plan.' },
+      { q: 'How do I fund a ₹5–10 lakh business in India?', a: 'Options include personal savings, family, MUDRA Loan (collateral-free up to ₹10L), or a small personal loan. PMEGP gives a subsidy of 15–35% of project cost, but new applications are paused for now. Most lenders require a simple business plan.' },
     ],
     related: ['under-1-lakh', 'local-services', 'ecommerce'],
   },
@@ -195,7 +195,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
     faqs: [
       { q: 'What business can I start with ₹20 lakh in India?', a: 'With ₹20 lakh, you can open a cloud kitchen, start a solar installation business, launch a franchise outlet, set up a small manufacturing unit, or build a tech product (SaaS/app). Break-even is typically 12–24 months.' },
       { q: 'How do I get funding for a ₹10–50 lakh business in India?', a: 'CGTMSE guarantees collateral-free bank loans up to ₹10 Cr. MUDRA Tarun covers up to ₹10L, and Tarun Plus up to ₹20L if you have already repaid a Tarun loan. Angel investors and seed funds are options for tech businesses. Stand-Up India offers ₹10L–₹1Cr for SC/ST and women.' },
-      { q: 'Is ₹50 lakh enough to start a manufacturing business in India?', a: 'Yes for small-scale manufacturing. PMEGP supports projects up to ₹50L in manufacturing with 15–35% subsidy. Sectors like food processing, garments, and home products are well-suited to this budget.' },
+      { q: 'Is ₹50 lakh enough to start a manufacturing business in India?', a: 'Yes for small-scale manufacturing. PMEGP supports projects up to ₹50L in manufacturing with 15–35% subsidy, but new applications are paused for now. Sectors like food processing, garments, and home products are well-suited to this budget.' },
     ],
     related: ['low-investment', 'climate', 'fintech'],
   },

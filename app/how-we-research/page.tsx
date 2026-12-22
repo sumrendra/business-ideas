@@ -30,7 +30,8 @@ export default function HowWeResearchPage() {
       </InfoSection>
 
       <InfoSection title="Government schemes">
-        <p>We last checked the limits for MUDRA, CGTMSE, Stand-Up India, PM SVANidhi and Startup India recognition on {SCHEMES_CHECKED}. Those entries show a &quot;Checked&quot; date in the <Link href="/get-funded">scheme finder</Link>. An entry without a date has not been rechecked recently.</p>
+        <p>We last checked every scheme in the <Link href="/get-funded">scheme finder</Link> against official websites and documents on {SCHEMES_CHECKED}. Entries that an official source confirmed show a &quot;Checked&quot; date.</p>
+        <p>An entry without a date means we could not confirm its current terms, or that it is open. Schemes open, close and change without much notice, so check the official portal before you apply.</p>
       </InfoSection>
 
       <InfoSection title="Startup profiles">

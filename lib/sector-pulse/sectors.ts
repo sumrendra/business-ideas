@@ -136,7 +136,7 @@ export const SECTORS: SectorDef[] = [
     creditMomentum: 74, creditNote: 'Auto credit grew 22% FY24; EV financing ecosystem building',
     tradeExposure: 62, tradeNote: '$21B auto exports; India becoming global EV hub',
     employmentAbsorption: 72, employmentNote: '4.5Cr direct + indirect employment; EV adding net jobs',
-    policyScore: 88, policyNote: 'PM E-DRIVE ₹10,900cr; FAME III; PLI for auto ₹25,938cr',
+    policyScore: 88, policyNote: 'PM E-DRIVE ₹11,900cr; FAME III; PLI for auto ₹25,938cr',
     searchTrendsBase: 68,
   },
   {
