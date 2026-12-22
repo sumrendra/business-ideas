@@ -3,6 +3,9 @@ import { STARTUP_INDEXABLE_GROQ, FOUNDER_INDEXABLE_GROQ } from '@/lib/seo'
 
 // ─── Shared projection fragments ─────────────────────────────────────────────
 
+/** Never show a publish date earlier than the day the document was created. */
+const TRUE_PUBLISHED_AT = `"published_at": select(published_at < _createdAt => _createdAt, published_at)`
+
 const IDEA_CARD_FIELDS = groq`
   _id,
   title,
@@ -16,7 +19,7 @@ const IDEA_CARD_FIELDS = groq`
   revenue_model,
   tags,
   featured,
-  published_at,
+  ${TRUE_PUBLISHED_AT},
   monthly_revenue_range,
   time_to_first_revenue,
   "cover_image": cover_image { asset->{ url }, alt }
@@ -30,7 +33,7 @@ const POST_CARD_FIELDS = groq`
   category,
   tags,
   featured,
-  published_at,
+  ${TRUE_PUBLISHED_AT},
   author,
   reading_time,
   "cover_image": cover_image { asset->{ url }, alt }
@@ -53,6 +56,20 @@ export const IDEAS_QUERY = groq`
     ${IDEA_CARD_FIELDS}
   }
 `
+
+/**
+ * Only proof points that link to a specific page. Entries with no URL, or with
+ * just a site's homepage, can't be checked by a reader. Quotes are left out
+ * because they have not been checked against the linked article.
+ */
+const LINKED_PROOF_POINTS = `"proof_points": proof_points[
+      defined(url)
+      && defined(string::split(url, "/")[3])
+      && string::split(url, "/")[3] != ""
+    ]{ _key, type, source, url, headline, key_stat }`
+
+/** Funding and revenue figures are left out: none of them carries a source. */
+const COMPETITOR_FIELDS = `competitors[]{ _key, name, type, city, differentiator, description }`
 
 export const IDEA_BY_SLUG_QUERY = groq`
   *[_type == "businessIdea" && slug.current == $slug][0] {
@@ -79,16 +96,15 @@ export const IDEA_BY_SLUG_QUERY = groq`
     licenses_required,
     demand_signal,
     first_step,
-    proof_points,
+    ${LINKED_PROOF_POINTS},
     kpis,
     risks_detailed,
     execution_plan,
     unit_economics,
-    competitors,
+    ${COMPETITOR_FIELDS},
     google_trends_keyword,
     trend_data,
     regulatory_table,
-    case_study,
     seo_title,
     seo_description
   }

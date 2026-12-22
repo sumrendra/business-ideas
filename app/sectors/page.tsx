@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE}/sectors` },
   openGraph: {
     title: 'Business Ideas by Industry Sector | businessideas.live',
-    description: 'Browse vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
+    description: 'Browse Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
     url: `${BASE}/sectors`,
     siteName: 'businessideas.live',
     type: 'website',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@businessideaslive',
     title: 'Business Ideas by Industry Sector | businessideas.live',
-    description: 'Browse vetted Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
+    description: 'Browse Indian business ideas by sector — Food & Beverage, Technology, Retail, Agriculture, Manufacturing, and more.',
   },
 }
 

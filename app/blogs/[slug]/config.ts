@@ -18,7 +18,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     title: 'Best Business Ideas in India 2026 – High Profit & Low Risk',
     h1: 'Best Business Ideas in India 2026',
     description: 'Discover the best business ideas in India for 2026 with high profit potential and low risk. Curated for Indian entrepreneurs with investment details, setup steps, and funding options.',
-    intro: 'India is one of the fastest-growing economies in the world. Whether you are looking for a side hustle or a full-time venture, these are the best business ideas proven to work in the Indian market.',
+    intro: 'India is one of the fastest-growing economies in the world. Whether you are looking for a side hustle or a full-time venture, these are business ideas suited to the Indian market.',
     filters: { saturation: 'proven' },
   },
   'small-business-ideas-low-budget': {
@@ -31,7 +31,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'new-business-ideas-india': {
     title: 'New Business Ideas in India 2026 – Latest Trending Opportunities',
     h1: 'New Business Ideas in India 2026',
-    description: 'Explore the newest and most trending business ideas in India for 2026. Stay ahead of the competition with fresh, validated startup opportunities.',
+    description: 'Explore the newest and most trending business ideas in India for 2026. Stay ahead of the competition with new startup opportunities.',
     intro: 'The Indian market is evolving rapidly. These new business ideas tap into emerging trends in technology, sustainability, and consumer behaviour — giving early movers a significant advantage.',
     filters: { saturation: 'concept' },
   },
@@ -94,7 +94,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'online-business-for-beginners': {
     title: 'Online Business Ideas for Beginners in India 2026',
     h1: 'Online Business Ideas for Beginners in India',
-    description: 'Start an online business in India with no prior experience. Simple, proven ideas to earn money online from home — perfect for complete beginners.',
+    description: 'Start an online business in India with no prior experience. Simple ideas to earn money online from home — perfect for complete beginners.',
     intro: 'You don\'t need technical skills or prior experience to start an online business. These beginner-friendly digital business ideas are simple to set up and can generate income within weeks.',
     filters: { difficulty: 'beginner', industry: 'E-commerce' },
   },
@@ -116,7 +116,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     title: 'Most Profitable Small Business Ideas in India 2026',
     h1: 'Most Profitable Small Business Ideas in India 2026',
     description: 'Find the most profitable small business ideas in India with high margins and scalable potential. Data-backed ideas for serious entrepreneurs.',
-    intro: 'Profitability is not just about revenue — it\'s about margins, repeatability, and growth. These small business ideas in India are selected for their proven track record of strong returns.',
+    intro: 'Profitability is not just about revenue — it\'s about margins, repeatability, and growth. These small business ideas in India are the ones with the highest estimated margins.',
     filters: { saturation: 'proven' },
   },
   'high-profit-low-cost-business-ideas': {
@@ -143,8 +143,8 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'top-10-small-business-ideas': {
     title: 'Top 10 Small Business Ideas in India 2026 – Editor\'s Picks',
     h1: 'Top 10 Small Business Ideas in India 2026',
-    description: 'Our curated top 10 small business ideas for India in 2026. Handpicked for profitability, market demand, and ease of starting.',
-    intro: 'With hundreds of options, choosing the right business idea is the hardest part. Our editors have handpicked the top 10 small business ideas in India based on demand, margins, and startup simplicity.',
+    description: 'Our curated top 10 small business ideas for India in 2026. Chosen for estimated margin, market demand, and ease of starting.',
+    intro: 'With hundreds of options, choosing the right business idea is the hardest part. Here are 10 small business ideas in India, chosen for demand, estimated margins and ease of starting.',
     filters: { saturation: 'proven', difficulty: 'beginner' },
   },
   'startup-business-ideas-india': {

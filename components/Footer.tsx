@@ -46,8 +46,8 @@ export default function Footer() {
               <span className="font-bold text-ink dark:text-slate-100">Business Ideas</span>
             </Link>
             <p className="mt-3 text-sm text-ink-soft dark:text-slate-400 max-w-xs leading-relaxed">
-              Researched business ideas with real setup costs, unit economics
-              and funding routes — for Indian entrepreneurs.
+              Business ideas for India with estimated setup costs, margins
+              and funding routes.
             </p>
           </div>
 

@@ -209,7 +209,7 @@ function PageHeader({ title, ideaTitle }: { title: string; ideaTitle: string }) 
 function Footer({ page, total }: { page: number; total: number }) {
   return (
     <View style={s.footer} fixed>
-      <Text style={s.footerLeft}>BusinessIdeas.live · Business Launch Kit · Confidential</Text>
+      <Text style={s.footerLeft}>BusinessIdeas.live · Figures are our estimates</Text>
       <Text style={s.footerRight}>Page {page} of {total}</Text>
     </View>
   )
@@ -286,7 +286,7 @@ export default function IdeaReportDocument({ idea }: { idea: Idea }) {
           <View>
             <Text style={s.coverBottomLabel}>CONTENTS</Text>
             <Text style={s.coverBottomVal}>Executive Summary · Financials · KPIs</Text>
-            <Text style={s.coverBottomVal}>Risk Register · 90-Day Roadmap · Proof</Text>
+            <Text style={s.coverBottomVal}>Risk Register · 90-Day Roadmap · Reading</Text>
           </View>
           <View>
             <Text style={s.coverBottomRight}>Generated {today}</Text>
@@ -663,13 +663,13 @@ export default function IdeaReportDocument({ idea }: { idea: Idea }) {
           PAGE 6 · PROOF & RESOURCES
       ══════════════════════════════════════════════════════════════════════ */}
       <Page size="A4" style={s.bodyPage}>
-        <PageHeader title="MARKET PROOF & RESOURCES" ideaTitle={idea.title} />
+        <PageHeader title="FURTHER READING & REVENUE MODEL" ideaTitle={idea.title} />
         <View style={s.body}>
 
           {/* Proof points */}
           {idea.proof_points && idea.proof_points.length > 0 && (
             <View>
-              <SectionLabel>REAL-WORLD VALIDATION</SectionLabel>
+              <SectionLabel>FURTHER READING</SectionLabel>
               {idea.proof_points.map(pp => (
                 <View key={pp._key} style={[s.proofCard, {
                   backgroundColor: pp.type === 'Case Study' ? C.indigoLight
@@ -680,11 +680,10 @@ export default function IdeaReportDocument({ idea }: { idea: Idea }) {
                       backgroundColor: pp.type === 'Case Study' ? C.indigoPale : pp.type === 'Government Source' ? C.greenPale : C.amberPale,
                       color: pp.type === 'Case Study' ? '#1E1B4B' : pp.type === 'Government Source' ? '#14532D' : '#78350F',
                     }]}>{pp.type}</Text>
-                    <Text style={s.proofSource}>{pp.source}{pp.founder ? ` · ${pp.founder}` : ''}</Text>
+                    <Text style={s.proofSource}>{pp.source}</Text>
                   </View>
                   <Text style={s.proofHeadline}>{pp.headline}</Text>
                   {pp.key_stat && <Text style={s.proofStat}>{pp.key_stat}</Text>}
-                  {pp.quote && <Text style={s.proofQuote}>"{pp.quote}"</Text>}
                   {pp.url && <Link src={pp.url} style={{ fontSize: 8, color: C.indigo, marginTop: 3 }}>{pp.url}</Link>}
                 </View>
               ))}
@@ -711,11 +710,11 @@ export default function IdeaReportDocument({ idea }: { idea: Idea }) {
               READY TO START?
             </Text>
             <Text style={{ fontSize: 14, fontFamily: 'Helvetica-Bold', color: C.white, marginBottom: 8 }}>
-              Get personalised guidance for {idea.title}
+              See the latest version of {idea.title}
             </Text>
             <Text style={{ fontSize: 9, color: '#C7D2FE', lineHeight: 1.5, marginBottom: 12 }}>
-              BusinessIdeas.live curates validated, India-specific business ideas with real founder stories,
-              government data, and step-by-step launch support.
+              The figures in this document are our estimates, not measured results. Check costs with local
+              suppliers, and licences and loan terms on the official portals, before you invest.
             </Text>
             <Link src="https://businessideas.live" style={{ fontSize: 9, color: C.indigoPale, fontFamily: 'Helvetica-Bold' }}>
               businessideas.live

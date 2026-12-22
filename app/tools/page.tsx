@@ -32,7 +32,7 @@ const TOOLS = [
   {
     href: '/funding-radar',
     label: 'Startup Funding Radar',
-    description: '65+ real Indian startup deals FY2022–24 — filter by sector, stage, and city. See where capital is flowing.',
+    description: 'Indian startup deals FY2022–24 — filter by sector, stage, and city. See where capital is flowing.',
     badge: 'Intelligence',
   },
   {
@@ -56,7 +56,7 @@ const TOOLS = [
   {
     href: '/supply-chain',
     label: 'Supply Chain Flow — Solar Maintenance',
-    description: 'Interactive supply chain map: click any node to reveal suppliers, real costs, margins, common pitfalls, and tools at each stage.',
+    description: 'Interactive supply chain map: click any node to see suppliers, estimated costs, margins, common pitfalls, and tools at each stage.',
     badge: 'Visual',
   },
   {

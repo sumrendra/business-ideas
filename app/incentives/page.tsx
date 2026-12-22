@@ -144,7 +144,7 @@ export default async function IncentivesPage() {
             State-wise Business Incentive Database
           </h1>
           <p className="mt-3 text-base text-ink-soft dark:text-paper-dark/70 sm:text-lg">
-            <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalSchemes} verified schemes</span>{' '}
+            <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalSchemes} schemes</span>{' '}
             across <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalStates} states</span>{' '}
             — capital subsidies, GST reimbursements, stamp duty waivers and electricity concessions, sourced from official state industrial policies.
           </p>

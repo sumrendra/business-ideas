@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { client } from '@/lib/sanity/client'
 import { POLICY_PULSE_PAGE_QUERY, POLICY_PULSE_COUNT_QUERY } from '@/lib/sanity/queries'
 import type { Post } from '@/lib/sanity/types'
@@ -65,7 +64,7 @@ export default async function PolicyPulsePage({ searchParams }: PageProps) {
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-slate-100">News &amp; Articles</h1>
         <p className="mt-2 text-ink-soft dark:text-slate-400">
-          Government policies &amp; schemes creating real business opportunities right now
+          Government policies and schemes that affect small businesses
           {count > 0 && <> · <span className="font-medium tabular-nums">{count} article{count !== 1 ? 's' : ''}</span></>}
         </p>
       </div>
@@ -86,19 +85,6 @@ export default async function PolicyPulsePage({ searchParams }: PageProps) {
         </>
       )}
 
-      {/* CTA strip */}
-      <div className="mt-16 rounded-2xl bg-ink-dark text-white px-8 py-10 text-center">
-        <h2 className="text-xl font-bold">Don&apos;t miss the next policy window</h2>
-        <p className="mt-2 text-sm text-slate-400">
-          Get a breakdown of new government schemes and the business opportunities they create — straight to your inbox.
-        </p>
-        <Link
-          href="/subscribe"
-          className="mt-6 inline-flex items-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors"
-        >
-          Subscribe free →
-        </Link>
-      </div>
     </div>
     </>
   )
