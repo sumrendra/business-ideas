@@ -41,7 +41,7 @@ const FAQ = [
   },
   {
     q: 'Can I get PMEGP for an existing business?',
-    a: 'The main PMEGP subsidy is for new units. Existing PMEGP and MUDRA units may apply for a second loan to expand. The last approval of the scheme we could confirm ran to 31 March 2026, so check the KVIC portal first. The unit must run for 3 years post disbursal for the subsidy to be released from the term-deposit lock-in.',
+    a: 'The main PMEGP subsidy is for new units. Existing PMEGP and MUDRA units may apply for a second loan to expand. New applications are paused until the scheme\'s continuation is approved, so check the PMEGP portal first. The unit must run for 3 years post disbursal for the subsidy to be released from the term-deposit lock-in.',
   },
   {
     q: 'What are typical interest rates on MSME loans in India?',

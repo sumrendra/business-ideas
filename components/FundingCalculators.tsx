@@ -242,7 +242,7 @@ function PmegpCalc() {
 
       <Notes
         items={[
-          'Apply through KVIC, KVIB or DIC via https://kviconline.gov.in/pmegpeportal',
+          'Apply through KVIC, KVIB or DIC via https://pmegp.msme.gov.in',
           PMEGP_STATUS,
           'The main subsidy is for new units. Existing PMEGP and MUDRA units may apply for a second loan to expand',
           'Unit must run for 3 years post-disbursal for subsidy to be released from term-deposit lock-in',
