@@ -61,6 +61,8 @@ Local verification on `main` @ `78c5bfe`: `tsc --noEmit` ✅ · `npm run build` 
 
 **Important:** the Cloud Build trigger deploys *every* push to `main` regardless of CI. The PR check is the only gate, so don't push broken code straight to `main`.
 
+**Never merge two PRs back to back.** Each push to `main` starts its own Cloud Build and builds run concurrently; whichever `gcloud run deploy` finishes *last* wins, even if it carries older code. On 2026-12-16 two PRs merged 6 s apart, the docs-only build finished 23 s after the SEO build and silently overwrote it (both check-runs showed success). Merge one PR, wait for its build to finish (§2), then merge the next. After any deploy, confirm the change is actually live (§5) rather than trusting the green check. Recovery: push any commit to `main` (or click Rebuild on the right build in Cloud Build history).
+
 ## 5. Post-deploy smoke test
 
 ```bash
