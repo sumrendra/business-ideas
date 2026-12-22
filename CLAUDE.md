@@ -53,7 +53,7 @@ Server-rendered Next.js; no client-side data fetching for content. Sanity is the
 **Consequence:** content changes (new blog post, edited idea) go live with **no deploy**. Only code, schema-affecting changes, and `NEXT_PUBLIC_*` changes need a deploy.
 
 ### Key locations
-- `app/` — routes. `/business-ideas` (listing + `[slug]`), `/blog/[slug]`, `/blogs/[slug]` (SEO landing pages configured in `app/blogs/[slug]/config.ts`), `/startups`, `/founders`, `/policy-pulse`, `/sectors`, tool pages (screener, capex-tracker, tender-search, local-radar, hyperlocal-opportunity, dpiit-lookup, compliance-map, export-finder, funding-*, incentives, signal-radar, sector-pulse, supply-chain, competitor-intel, locality-roi, opportunity-finder), `sitemap*.xml` routes, `robots.ts`.
+- `app/` — routes. `/business-ideas` (listing + `[slug]`), `/blog/[slug]`, `/blogs/[slug]` (six hand-written guides in `lib/guides.ts`), `/startups`, `/founders`, `/policy-pulse`, `/sectors`, tool pages (screener, capex-tracker, tender-search, local-radar, hyperlocal-opportunity, dpiit-lookup, compliance-map, export-finder, funding-*, incentives, signal-radar, sector-pulse, supply-chain, competitor-intel, locality-roi, opportunity-finder), `sitemap*.xml` routes, `robots.ts`.
 - `app/api/*` — ~20 route handlers (data tools, search index, feedback, revalidate). `robots.ts` disallows `/api/` and `/studio/`.
 - `lib/sanity/{queries,types,client,image}.ts` — GROQ, TS types + enum label maps, clients, image URLs.
 - `lib/<tool>/` — per-tool data & logic (gap-engine, local-radar, msme, dpiit, tender-search, signal-radar, sector-pulse, trends, tools/*-data.ts static datasets).

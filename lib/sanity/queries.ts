@@ -41,22 +41,6 @@ const POST_CARD_FIELDS = groq`
 
 // ─── Business Ideas ───────────────────────────────────────────────────────────
 
-export const IDEAS_QUERY = groq`
-  *[
-    _type == "businessIdea"
-    && defined(slug.current)
-    && defined(published_at)
-    && ($industry    == "" || industry           == $industry)
-    && ($budget      == "" || budget_range       == $budget)
-    && ($saturation  == "" || market_saturation  == $saturation)
-    && ($difficulty  == "" || difficulty_level   == $difficulty)
-    && (count($tags) == 0  || count(tags[@ in $tags]) > 0)
-    && ($search      == "" || [title, description, industry, tags[]] match $search)
-  ] | order(featured desc, published_at desc, _id asc) [0...$limit] {
-    ${IDEA_CARD_FIELDS}
-  }
-`
-
 /**
  * Only proof points that link to a specific page. Entries with no URL, or with
  * just a site's homepage, can't be checked by a reader. Quotes are left out
@@ -119,6 +103,17 @@ export const ALL_IDEAS_FOR_LINKING_QUERY = groq`
   }
 `
 
+/** Just what a list or table row shows, without the cover image and card fields. */
+export const IDEA_ROWS_QUERY = groq`
+  *[_type == "businessIdea" && slug.current in $slugs && defined(published_at)] {
+    "slug": slug.current,
+    title,
+    description,
+    setup_cost_range,
+    gross_margin
+  }
+`
+
 export const IDEAS_BY_SLUGS_QUERY = groq`
   *[_type == "businessIdea" && slug.current in $slugs] {
     ${IDEA_CARD_FIELDS}
@@ -140,8 +135,11 @@ export const CATEGORY_IDEAS_QUERY = groq`
     && ($industry == "" || industry == $industry)
     && ($budget   == "" || budget_range == $budget)
     && ($difficulty == "" || difficulty_level == $difficulty)
-  ] | order(featured desc, published_at desc)[0...24] {
-    ${IDEA_CARD_FIELDS}
+  ] | order(featured desc, published_at desc, _id asc)[0...24] {
+    ${IDEA_CARD_FIELDS},
+    setup_cost_range,
+    gross_margin,
+    breakeven_timeline
   }
 `
 
@@ -362,6 +360,7 @@ export const AUTHORED_POSTS_PAGE_QUERY = groq`
     _type == "post"
     && defined(slug.current)
     && defined(published_at)
+    && !(slug.current in $exclude)
     && !("policy-pulse" in coalesce(tags, []))
     && ($category == "" || category == $category)
     && (count($tags) == 0 || count(tags[@ in $tags]) > 0)
@@ -383,6 +382,7 @@ export const AUTHORED_POSTS_COUNT_QUERY = groq`
     _type == "post"
     && defined(slug.current)
     && defined(published_at)
+    && !(slug.current in $exclude)
     && !("policy-pulse" in coalesce(tags, []))
     && ($category == "" || category == $category)
     && (count($tags) == 0 || count(tags[@ in $tags]) > 0)
@@ -390,7 +390,7 @@ export const AUTHORED_POSTS_COUNT_QUERY = groq`
 `
 
 export const AUTHORED_POST_TAGS_QUERY = groq`
-  array::unique(*[_type == "post" && defined(tags) && !("policy-pulse" in coalesce(tags, []))].tags[])
+  array::unique(*[_type == "post" && defined(tags) && !(slug.current in $exclude) && !("policy-pulse" in coalesce(tags, []))].tags[])
 `
 
 /** Policy Pulse posts only */
@@ -498,7 +498,7 @@ const FOUNDER_CARD_FIELDS = groq`
 /**
  * STARTUPS_QUERY — filtered listing for /startups.
  *
- * All filter params are nullable and "" = no filter, mirroring IDEAS_QUERY.
+ * All filter params are nullable and "" = no filter, mirroring IDEAS_PAGE_QUERY.
  * Funding range is matched by min/max bounds (pass null on $fundingMax to mean "no upper limit").
  * $city is matched case-insensitively against hq_city.
  */

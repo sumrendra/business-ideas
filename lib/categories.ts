@@ -10,6 +10,8 @@ export const INDUSTRY_SLUG: Record<string, string> = {
   'Local Services':          'local-services',
   'Climate / Sustainability':'climate',
   'AI / ML':                 'ai-ml',
+  'manufacturing':           'manufacturing',
+  'agritech':                'agritech',
 }
 
 // ── Programmatic SEO category definitions ─────────────────────────────────────
@@ -129,6 +131,34 @@ export const SEO_CATEGORIES: Record<string, CategoryConfig> = {
       { q: 'How much can an AI consultant earn in India?', a: 'AI consultants in India charge ₹50,000–₹2L per project and ₹1–3L/month on retainer. Enterprise AI projects can be worth ₹20–50L. Demand is outpacing supply significantly.' },
     ],
     related: ['saas', 'edtech', 'medium-investment'],
+  },
+  'manufacturing': {
+    title: 'Manufacturing Business Ideas in India: Costs and Margins | BusinessIdeas.live',
+    h1: 'Manufacturing Business Ideas in India',
+    description: 'Small manufacturing business ideas in India, from packaging to construction and safety products. Compare estimated setup costs, margins and break-even time.',
+    intro: 'Many of these products are simple, and other businesses buy them again and again. Some are mostly imported today. The usual starting budget is ₹10 lakh to ₹50 lakh. Before you buy a machine, get price quotes from three buyers and check whether the product needs BIS certification.',
+    industry: 'manufacturing',
+    faqs: [
+      { q: 'Which manufacturing business can I start with ₹10 lakh?', a: 'Concrete cover blocks and paper edge protectors both have an estimated setup cost starting at about ₹8 lakh. The real cost depends on the machine, your shed and the electricity connection, so ask for written quotes first.' },
+      { q: 'Do I need BIS certification to manufacture in India?', a: 'Only for products covered by a Quality Control Order. Some orders exempt very small makers, but the limits differ. Check the BIS website for your exact product before you order machinery.' },
+      { q: 'Is there a government subsidy for small manufacturers?', a: 'PMEGP gives 15–35% of project cost for projects of up to ₹50 lakh in manufacturing, but new applications are paused for now. States also have their own capital subsidies. Banks can lend without collateral under the CGTMSE guarantee.' },
+      { q: 'How long does a small factory take to break even?', a: 'Our estimates for manufacturing ideas mostly fall between 8 months and 2 years. Late payments can stretch this, so keep enough working capital for at least three months of raw material and wages.' },
+    ],
+    related: ['medium-investment', 'climate', 'agritech'],
+  },
+  'agritech': {
+    title: 'Agriculture Business Ideas in India: Farming and Food | BusinessIdeas.live',
+    h1: 'Agriculture and Agritech Business Ideas in India',
+    description: 'Agriculture business ideas in India, from insect farming and nurseries to spice and honey brands and farm software. Compare estimated costs and margins.',
+    intro: 'These ideas fall into three groups: growing or raising something, turning farm produce into a brand, and selling a service or software to farmers. Start with the one closest to land, farmers or buyers you already know. Season and location change the numbers, so treat every figure as a starting point.',
+    industry: 'agritech',
+    faqs: [
+      { q: 'Which agriculture business can I start without owning land?', a: 'Spice, honey and millet brands buy from farmers, so you do not need a farm. Services such as drone spraying and software for farmer groups do not need land either.' },
+      { q: 'Do I need a licence for an agriculture business?', a: 'It depends on what you sell. Food products need FSSAI registration or a licence. Selling seeds, fertilisers or pesticides needs its own licence, so ask your state agriculture department. Drone operators must follow DGCA rules.' },
+      { q: 'What support is there for food processing?', a: 'PMFME supports small food processing units. The last extension we could confirm ran to September 2026, so check that applications are open. Your state horticulture or agriculture department may have its own schemes.' },
+      { q: 'How do I test an agriculture idea before investing?', a: 'Run it for one season or one small batch. Record what you spent, what was lost and the price you received. Speak to buyers before you plant or produce, not after.' },
+    ],
+    related: ['under-1-lakh', 'climate', 'manufacturing'],
   },
   'under-1-lakh': {
     title: 'Business Ideas Under 1 Lakh in India 2026 | BusinessIdeas.live',

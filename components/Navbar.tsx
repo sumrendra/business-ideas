@@ -1,5 +1,6 @@
 'use client'
 
+import guideLinks from '@/lib/guide-links.json'
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -38,6 +39,10 @@ const NAV: NavItem[] = [
           { href: '/business-ideas/under-1-lakh', label: 'Under ₹1 lakh' },
           { href: '/opportunity-finder', label: 'Opportunity finder' },
         ],
+      },
+      {
+        heading: 'Guides',
+        links: guideLinks.map(({ slug, label }) => ({ href: `/blogs/${slug}`, label })),
       },
     ],
   },
@@ -150,12 +155,13 @@ export default function Navbar() {
 
               {item.groups && (
                 <div
-                  className="invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-all duration-150
-                             group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                  className={`invisible absolute top-full z-50 pt-2 opacity-0 transition-all duration-150
+                             group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100
+                             ${item.groups.length > 2 ? '-right-24' : 'left-0'}`}
                 >
                   <div
                     className={`rounded-xl border border-line dark:border-line-dark bg-surface dark:bg-surface-dark p-3 shadow-[0_12px_40px_-12px_rgba(22,24,29,0.25)]
-                               ${item.groups.length > 1 ? 'grid grid-cols-3 gap-x-6 gap-y-1 w-[640px]' : 'w-72'}`}
+                               ${item.groups.length > 2 ? 'grid grid-cols-3 gap-x-6 gap-y-1 w-[640px]' : item.groups.length === 2 ? 'grid grid-cols-2 gap-x-6 w-[480px]' : 'w-72'}`}
                   >
                     {item.groups.map((g) => (
                       <div key={g.heading} className="min-w-0">

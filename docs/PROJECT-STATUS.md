@@ -27,7 +27,7 @@ Shared limits and their sources are in `lib/schemes.ts`; wording is in `componen
 - **Sitemap dates** come from content dates only (`lib/sitemap.ts`). Pages with no content date are listed without one. Don't use `new Date()`.
 - **Related links** are chosen in `lib/related.ts`: relevant picks first, then a fixed rotation so every idea and startup is linked from another page. Policy Pulse items are not recommended as guides.
 - **Categories** live in `lib/categories.ts`; the pages and the sitemap both read them.
-- **`/blogs/` pages** show up to 24 ideas and are not linked from other pages yet. Next step: merge them into the blog and category pages.
+- **Guides at `/blogs/`**: six, written in `lib/guides.ts` with hand-picked ideas; menu names are in `lib/guide-links.json`. Costs and margins come from the idea records. Fourteen overlapping pages redirect permanently, listed in `lib/retired-pages.json`. The old Sanity posts with those slugs still exist but are never listed or shown.
 - **Imported startup text** can contain leftover Wikipedia code. `lib/clean-text.ts` removes it when the page is shown; the CMS records are unchanged.
 
 ### 🔴 P1 — `DATABASE_URL` is not set on the Cloud Run service

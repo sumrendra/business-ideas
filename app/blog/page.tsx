@@ -8,6 +8,8 @@ import BlogCard from '@/components/BlogCard'
 import Pagination from '@/components/Pagination'
 import TagFilter from '@/components/TagFilter'
 import SortDropdown from '@/components/SortDropdown'
+import GuideLinks from '@/components/GuideLinks'
+import { REPLACED_POST_SLUGS } from '@/lib/guides'
 import { Ld, breadcrumbSchema } from '@/lib/jsonld'
 
 const POSTS_PER_PAGE = 6
@@ -73,12 +75,12 @@ export default async function BlogPage({ searchParams }: PageProps) {
   const requestedSort = sp.sort ?? DEFAULT_SORT
   const currentSort = VALID_SORTS.has(requestedSort) ? requestedSort : DEFAULT_SORT
 
-  const filterParams = { category: sp.category ?? '', tags: activeTags }
+  const filterParams = { category: sp.category ?? '', tags: activeTags, exclude: REPLACED_POST_SLUGS }
 
   const [posts, count, allTags] = await Promise.all([
     client.fetch<Post[]>(AUTHORED_POSTS_PAGE_QUERY, { ...filterParams, from, to, sort: currentSort }, { next: { tags: ['posts'] } }),
     client.fetch<number>(AUTHORED_POSTS_COUNT_QUERY, filterParams, { next: { tags: ['posts'] } }),
-    client.fetch<string[]>(AUTHORED_POST_TAGS_QUERY, {}, { next: { tags: ['posts'] } }),
+    client.fetch<string[]>(AUTHORED_POST_TAGS_QUERY, { exclude: REPLACED_POST_SLUGS }, { next: { tags: ['posts'] } }),
   ])
 
   const totalPages = Math.ceil(count / POSTS_PER_PAGE)
@@ -126,6 +128,8 @@ export default async function BlogPage({ searchParams }: PageProps) {
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-ink dark:text-slate-100">Blogs</h1>
       </div>
+
+      {!hasFilters && currentPage === 1 && <GuideLinks heading="Find an idea that fits you" className="mb-8" />}
 
       {/* Results bar + sort */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

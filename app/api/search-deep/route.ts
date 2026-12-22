@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { client } from '@/lib/sanity/client'
 import { SEARCH_DEEP_QUERY } from '@/lib/sanity/queries'
+import { REPLACED_POST_SLUGS } from '@/lib/guides'
 
 export const revalidate = 60
 
@@ -41,7 +42,12 @@ export async function GET(request: NextRequest) {
     { next: { tags: ['search-deep'], revalidate: 60 } }
   )
 
-  return NextResponse.json(result ?? { ideas: [], posts: [] }, {
+  const body: DeepResult = {
+    ideas: result?.ideas ?? [],
+    posts: (result?.posts ?? []).filter((p) => !REPLACED_POST_SLUGS.includes(p.slug)),
+  }
+
+  return NextResponse.json(body, {
     headers: {
       'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
     },

@@ -1,3 +1,4 @@
+import GuideLinks from '@/components/GuideLinks'
 import type { Metadata } from 'next'
 import { client } from '@/lib/sanity/client'
 import { IDEAS_PAGE_QUERY, IDEAS_COUNT_QUERY, IDEA_TAGS_QUERY } from '@/lib/sanity/queries'
@@ -173,6 +174,10 @@ export default async function IdeasPage({ searchParams }: PageProps) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-8">
+        {currentPage === 1 && !Object.values(filterParams).some((v) => v.length > 0) && (
+          <GuideLinks heading="Find an idea that fits you" className="mb-8" />
+        )}
+
         {/* Results bar + sort */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink-soft dark:text-paper-dark">

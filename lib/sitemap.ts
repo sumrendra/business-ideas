@@ -48,6 +48,7 @@ export const sitemapIndex = (entries: SitemapEntry[]) => xml('sitemapindex', ent
 // ─── Dates ───────────────────────────────────────────────────────────────────
 
 export interface IdeaDate {
+  slug: string
   industry?: string
   budget_range?: string
   difficulty_level?: string
@@ -59,7 +60,7 @@ export interface IdeaDate {
 export function fetchIdeaDates(): Promise<IdeaDate[]> {
   return client.fetch<IdeaDate[]>(
     groq`*[_type == "businessIdea" && defined(slug.current) && defined(published_at)] {
-      industry, budget_range, difficulty_level, market_saturation, "updated": _updatedAt
+      "slug": slug.current, industry, budget_range, difficulty_level, market_saturation, "updated": _updatedAt
     }`,
     {},
     { cache: 'no-store' },
