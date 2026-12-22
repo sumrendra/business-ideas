@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'BusinessIdeas.live',
     url: 'https://businessideas.live',
-    images: [{ url: '/logo.png', width: 800, height: 600 }],
+    images: [{ url: '/logo.png', width: 512, height: 512 }],
   },
   twitter: {
     card: 'summary_large_image',

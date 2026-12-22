@@ -120,7 +120,7 @@ export default function OpportunityFinder() {
                 {tierFilter === t && (
                   <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0L3.3 9.7a1 1 0 0 1 1.4-1.4l3.3 3.29 6.79-6.79a1 1 0 0 1 1.41 0Z" clipRule="evenodd" /></svg>
                 )}
-                {t === 'all' ? 'All cities' : TIER_LABELS[t].split(' ')[0]}
+                {t === 'all' ? 'All cities' : TIER_LABELS[t].split(' (')[0]}
               </button>
             ))}
           </div>

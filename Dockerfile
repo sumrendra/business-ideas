@@ -6,9 +6,9 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-# Skip optional deps (e.g. `canvas`, used only by local scraper scripts and
-# has no Alpine/musl prebuilds — would need Python + build tools to compile).
-RUN npm ci --frozen-lockfile --omit=optional
+# Keep optional deps: Next.js needs `sharp` (and its Alpine/musl binary, both
+# optional) to resize images. Without it every image is served at full size.
+RUN npm ci
 
 # ─── Stage 2: Build ───────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder

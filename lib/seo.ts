@@ -29,8 +29,17 @@ export function ideaTitle(name: string): string {
 }
 
 // ─── Startup profiles ────────────────────────────────────────────────────────
-// Indexable when there is a written story, OR financials plus a real description,
-// OR funding rounds plus milestones. (Measured Dec 2026: 223 of 404 qualify.)
+// Indexable when there is an original written story, OR financials plus a real
+// description, OR funding rounds plus milestones.
+
+type StoryBlock = { markDefs?: { href?: string }[] }
+
+/** Stories imported from Wikipedia keep its links. They need credit, and are not original text. */
+export function isWikipediaStory(story?: unknown[]): boolean {
+  return ((story ?? []) as StoryBlock[]).some((b) =>
+    b.markDefs?.some((m) => m.href?.includes('wikipedia.org')),
+  )
+}
 
 export function isStartupIndexable(s: {
   short_description?: string
@@ -39,7 +48,7 @@ export function isStartupIndexable(s: {
   funding_rounds?: unknown[]
   milestones?: unknown[]
 }): boolean {
-  const hasStory = (s.long_story?.length ?? 0) > 0
+  const hasStory = (s.long_story?.length ?? 0) > 0 && !isWikipediaStory(s.long_story)
   const hasFinancials = (s.financials?.length ?? 0) > 0
   const descLen = (s.short_description ?? '').length
   const hasRounds = (s.funding_rounds?.length ?? 0) > 0
@@ -48,7 +57,7 @@ export function isStartupIndexable(s: {
 }
 
 export const STARTUP_INDEXABLE_GROQ = `(
-  count(long_story) > 0
+  (count(long_story) > 0 && count(long_story[count(markDefs[href match "*wikipedia.org*"]) > 0]) == 0)
   || (count(financials) > 0 && length(coalesce(short_description, "")) >= 60)
   || (count(funding_rounds) > 0 && count(milestones) > 0)
 )`

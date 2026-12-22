@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import { readClient } from '@/lib/sanity/client'
 import { STARTUP_BY_SLUG_QUERY, STARTUP_SLUGS_QUERY } from '@/lib/sanity/queries'
-import { clip, isStartupIndexable } from '@/lib/seo'
+import { clip, isStartupIndexable, isWikipediaStory } from '@/lib/seo'
 import type { Startup } from '@/lib/sanity/types'
 import {
   STARTUP_STAGE_LABELS,
@@ -53,10 +54,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+const STORY_COMPONENTS: PortableTextComponents = {
+  marks: {
+    // Imported stories link ordinary words to Wikipedia; keep only other links.
+    link: ({ value, children }) => {
+      const href: string = value?.href ?? ''
+      if (!/^https?:/.test(href) || /wikipedia\.org|wiktionary\.org/.test(href)) return <>{children}</>
+      return (
+        <a href={href} rel="noopener nofollow" target="_blank" className="text-brand-600 underline underline-offset-2">
+          {children}
+        </a>
+      )
+    },
+  },
+}
+
+/** Internal import notes that mean nothing to a reader. */
+function isPublicSource(d: { source?: string; url?: string }) {
+  return !!d.url?.startsWith('http') && d.source !== 'favicon'
+}
+
+const fyLabel = (fy?: string) => (fy ? (/^FY/i.test(fy) ? fy : `FY ${fy}`) : undefined)
+
 function fmtINR(n?: number) {
   if (n == null) return '—'
-  if (n >= 1_00_00_000) return `₹${(n / 1_00_00_000).toFixed(2)} Cr`
-  if (n >= 1_00_000)    return `₹${(n / 1_00_000).toFixed(2)} L`
+  const fmt = (v: number) => v.toLocaleString('en-IN', { maximumFractionDigits: v >= 100 ? 0 : 2 })
+  if (n >= 1_00_00_000) return `₹${fmt(n / 1_00_00_000)} Cr`
+  if (n >= 1_00_000)    return `₹${fmt(n / 1_00_000)} L`
   return `₹${n.toLocaleString('en-IN')}`
 }
 
@@ -78,7 +102,15 @@ export default async function StartupPage({ params }: Props) {
   )
   if (!s) notFound()
 
-  const latestFinancials = s.financials?.[0]
+  const financials = (s.financials ?? [])
+    .slice()
+    .sort((a, b) => (b.fiscal_year ?? '').localeCompare(a.fiscal_year ?? ''))
+  const latestFinancials = financials[0]
+  const sources = (s.data_sources ?? []).filter(isPublicSource)
+  const fromWikipedia = isWikipediaStory(s.long_story)
+  const wikipediaUrl =
+    sources.find((d) => d.url?.includes('wikipedia.org'))?.url
+    ?? `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(s.name)}`
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 text-ink dark:text-paper-dark">
@@ -139,12 +171,12 @@ export default async function StartupPage({ params }: Props) {
         <Stat
           label="Latest revenue"
           value={fmtINR(latestFinancials?.revenue)}
-          provenance={latestFinancials?.fiscal_year ? `FY ${latestFinancials.fiscal_year}` : undefined}
+          provenance={fyLabel(latestFinancials?.fiscal_year)}
         />
         <Stat
           label="Employees"
           value={latestFinancials?.employee_count?.toLocaleString('en-IN') ?? '—'}
-          provenance={latestFinancials?.fiscal_year ? `FY ${latestFinancials.fiscal_year}` : undefined}
+          provenance={fyLabel(latestFinancials?.fiscal_year)}
         />
       </section>
 
@@ -186,7 +218,7 @@ export default async function StartupPage({ params }: Props) {
       )}
 
       {/* Financial snapshots */}
-      {s.financials && s.financials.length > 0 && (
+      {financials.length > 0 && (
         <Section title="Financials" provenance="MCA / self-reported">
           <div className="overflow-x-auto rounded-xl border border-line dark:border-line-dark">
             <table className="w-full text-sm">
@@ -199,7 +231,7 @@ export default async function StartupPage({ params }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line dark:divide-line-dark">
-                {s.financials.map((f) => {
+                {financials.map((f) => {
                   const p = fmtProfit(f.profit)
                   return (
                     <tr key={f._key ?? f.fiscal_year} className="bg-surface dark:bg-surface-dark">
@@ -228,12 +260,28 @@ export default async function StartupPage({ params }: Props) {
         </Section>
       )}
 
-      {/* Long story — Portable Text will be rendered properly in the design pass */}
+      {/* Long story */}
       {s.long_story && Array.isArray(s.long_story) && s.long_story.length > 0 && (
         <Section title="The full story">
-          <p className="text-sm text-ink-soft dark:text-slate-400">
-            Rich-text rendering of <code>long_story</code> is wired in the design pass.
-          </p>
+          <div className="max-w-[68ch] space-y-4 text-base leading-relaxed text-ink-soft dark:text-slate-200">
+            <PortableText
+              value={s.long_story as Parameters<typeof PortableText>[0]['value']}
+              components={STORY_COMPONENTS}
+            />
+          </div>
+          {fromWikipedia && (
+            <p className="mt-4 text-xs text-ink-soft dark:text-slate-400">
+              Text from{' '}
+              <a href={wikipediaUrl} rel="noopener" target="_blank" className="underline underline-offset-2">
+                Wikipedia
+              </a>
+              , shortened, used under{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener license" target="_blank" className="underline underline-offset-2">
+                CC BY-SA 4.0
+              </a>
+              .
+            </p>
+          )}
         </Section>
       )}
 
@@ -294,10 +342,10 @@ export default async function StartupPage({ params }: Props) {
       )}
 
       {/* Provenance */}
-      {s.data_sources && s.data_sources.length > 0 && (
+      {sources.length > 0 && (
         <Section title="Data sources">
           <ul className="space-y-1 text-xs text-caution">
-            {s.data_sources.map((d) => (
+            {sources.map((d) => (
               <li key={d._key ?? `${d.source}-${d.url}`}>
                 {d.source}
                 {d.url && (

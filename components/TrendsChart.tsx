@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import { axisTicks, yearChange } from '@/lib/trends/series'
 
 interface Props {
   keyword: string
@@ -20,6 +21,7 @@ interface TrendsData {
 }
 
 type Period = '1y' | '2y' | '5y'
+const PERIOD_YEARS: Record<Period, number> = { '1y': 1, '2y': 2, '5y': 5 }
 
 const INDIA_STATES: { code: string; name: string }[] = [
   { code: 'IN-AP', name: 'Andhra Pradesh' },
@@ -53,19 +55,9 @@ const INDIA_STATES: { code: string; name: string }[] = [
   { code: 'IN-DL', name: 'Delhi' },
 ]
 
-function direction(values: number[]): { label: 'Growing' | 'Stable' | 'Declining' | 'Seasonal'; arrow: string } {
-  if (values.length < 4) return { label: 'Stable', arrow: '→' }
-  const recent = values.slice(-6)
-  const older  = values.slice(-18, -12)
-  const avg = (arr: number[]) => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : 0
-  const recentAvg = avg(recent)
-  const olderAvg  = avg(older)
-  const max = Math.max(...values)
-  const min = Math.min(...values.filter(v => v > 0))
-  const isVolatile = max > 0 && (max - min) / max > 0.6
-  if (isVolatile && Math.abs(recentAvg - olderAvg) / (olderAvg || 1) < 0.3) return { label: 'Seasonal', arrow: '~' }
-  if (olderAvg > 0 && recentAvg / olderAvg > 1.2) return { label: 'Growing',  arrow: '↑' }
-  if (olderAvg > 0 && recentAvg / olderAvg < 0.8) return { label: 'Declining', arrow: '↓' }
+function direction(change: number | null): { label: 'Growing' | 'Stable' | 'Declining'; arrow: string } {
+  if (change !== null && change > 20) return { label: 'Growing', arrow: '↑' }
+  if (change !== null && change < -20) return { label: 'Declining', arrow: '↓' }
   return { label: 'Stable', arrow: '→' }
 }
 
@@ -73,7 +65,6 @@ const DIR_STYLE = {
   Growing:   'bg-positive/10 text-positive',
   Stable:    'bg-brand-600/10 text-brand-600',
   Declining: 'bg-alert/10 text-alert',
-  Seasonal:  'bg-caution/10 text-caution',
 }
 
 function LineChart({ values, labels }: { values: number[]; labels: string[] }) {
@@ -101,9 +92,7 @@ function LineChart({ values, labels }: { values: number[]; labels: string[] }) {
   // Peak index
   const peakIdx = values.indexOf(Math.max(...values))
 
-  // Tick marks: every 12 points
-  const ticks: number[] = []
-  for (let i = 0; i < n; i++) { if (i % 12 === 0) ticks.push(i) }
+  const ticks = axisTicks(n)
 
   return (
     <div className="relative w-full" style={{ paddingBottom: '14%' }}>
@@ -145,14 +134,14 @@ function LineChart({ values, labels }: { values: number[]; labels: string[] }) {
       </svg>
       {/* Year axis labels */}
       <div className="absolute bottom-0 left-0 right-0 flex pointer-events-none" style={{ height: '14%' }}>
-        {values.map((_, i) => (
-          <div key={i} className="flex-1 flex justify-center">
-            {i % 12 === 0 && (
-              <span className="text-[9px] text-ink-soft/60 dark:text-paper-dark/40 leading-none tabular-nums">
-                {labels[i]?.split(' ')[1]}
-              </span>
-            )}
-          </div>
+        {ticks.map((i) => (
+          <span
+            key={i}
+            className="absolute text-[9px] text-ink-soft/60 dark:text-paper-dark/40 leading-none tabular-nums"
+            style={i === n - 1 ? { right: 0 } : { left: `${(i / (n - 1)) * 100}%`, transform: i === 0 ? undefined : 'translateX(-50%)' }}
+          >
+            {labels[i]}
+          </span>
         ))}
       </div>
     </div>
@@ -246,11 +235,9 @@ export default function TrendsChart({ keyword, trendsUrl }: Props) {
 
   const { bestKeyword, allTried, values, labels, cities, seasonalInsight, stale } = data
   const max        = Math.max(...values, 1)
-  const last12     = values.slice(-12)
-  const current    = last12[last12.length - 1] ?? 0
-  const yearAgo    = last12[0] ?? 0
-  const changePct  = yearAgo > 0 ? Math.round(((current - yearAgo) / yearAgo) * 100) : 0
-  const { label: dir, arrow } = direction(values)
+  const current    = values[values.length - 1] ?? 0
+  const changePct  = yearChange(values, PERIOD_YEARS[period])
+  const { label: dir, arrow } = direction(changePct)
   const cityMax    = cities.length ? Math.max(...cities.map(c => c.value), 1) : 1
   const bestTrendsUrl = `https://trends.google.com/trends/explore?q=${encodeURIComponent(bestKeyword)}&geo=${geo}&date=today%205-y`
   const regionLabel = geo === 'IN' ? 'Search demand by state' : 'Search demand by city'
@@ -316,9 +303,9 @@ export default function TrendsChart({ keyword, trendsUrl }: Props) {
           <span className="text-xs font-bold text-ink dark:text-paper-dark tabular-nums">{current}/100</span>
         </div>
         <div>
-          <span className="text-xs text-ink-soft/70 dark:text-paper-dark/50">12-month change </span>
-          <span className={`text-xs font-bold tabular-nums ${changePct >= 0 ? 'text-positive' : 'text-alert'}`}>
-            {changePct >= 0 ? '+' : ''}{changePct}%
+          <span className="text-xs text-ink-soft/70 dark:text-paper-dark/50">Change in a year </span>
+          <span className={`text-xs font-bold tabular-nums ${changePct === null ? '' : changePct >= 0 ? 'text-positive' : 'text-alert'}`}>
+            {changePct === null ? 'n/a' : `${changePct >= 0 ? '+' : ''}${changePct}%`}
           </span>
         </div>
         <div className="ml-auto flex items-center gap-2">

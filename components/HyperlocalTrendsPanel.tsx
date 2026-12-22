@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { axisTicks, yearChange } from '@/lib/trends/series'
 
 // Deliberate categorical data-viz palette (DESIGN.md map note) built only from
 // system tokens: brand indigo + the two warm semantic hues.
@@ -19,13 +20,9 @@ interface LineState {
 }
 
 function trendDir(values: number[]): { arrow: string; cls: string } {
-  if (values.length < 6) return { arrow: '→', cls: 'text-ink-soft/60 dark:text-paper-dark/40' }
-  const recent = values.slice(-6)
-  const older  = values.slice(-18, -12)
-  const avg    = (a: number[]) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0
-  const r = avg(recent); const o = avg(older)
-  if (o > 0 && r / o > 1.2)  return { arrow: '↑', cls: 'text-positive' }
-  if (o > 0 && r / o < 0.85) return { arrow: '↓', cls: 'text-alert' }
+  const change = yearChange(values, 5)
+  if (change !== null && change > 20)  return { arrow: '↑', cls: 'text-positive' }
+  if (change !== null && change < -20) return { arrow: '↓', cls: 'text-alert' }
   return { arrow: '→', cls: 'text-ink-soft/60 dark:text-paper-dark/40' }
 }
 
@@ -119,15 +116,12 @@ function MultiLineChart({ lines }: { lines: LineState[] }) {
         ))}
 
         {/* X axis year labels */}
-        {active[0]?.labels.map((label, i) => {
-          const tot = active[0].labels.length
-          if (i % 12 !== 0) return null
-          return (
-            <text key={i} x={x(i, tot)} y={H - 2} textAnchor="middle" fontSize="7.5" fill="#9a958c">
-              {label.split(' ')[1]}
-            </text>
-          )
-        })}
+        {axisTicks(active[0].labels.length).map((i, k, all) => (
+          <text key={i} x={x(i, active[0].labels.length)} y={H - 2}
+            textAnchor={k === 0 ? 'start' : k === all.length - 1 ? 'end' : 'middle'} fontSize="7.5" fill="#9a958c">
+            {active[0].labels[i].split(' ')[1]}
+          </text>
+        ))}
       </svg>
 
       {/* Tooltip */}

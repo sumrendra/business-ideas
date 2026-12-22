@@ -18,6 +18,8 @@ Last updated: **2026-12-12** · Verified against `main` @ `0dc5bf5`.
 ## 2. Open issues
 
 ### 🔴 P1 — `DATABASE_URL` is not set on the Cloud Run service
+**Update 22 Dec 2026:** the pages that need it (`/tender-search`, `/screener`, `/capex-tracker`) now redirect temporarily to `/tools` and are out of the menus. The state lookup on idea pages was replaced with a link to `/incentives`. To bring a tool back, set the variable, then remove its redirect in `next.config.mjs` and restore its menu entries.
+
 Evidence: `GET /api/tender-search/search?q=test` → 500 `connect ECONNREFUSED 127.0.0.1:5432`; `GET /api/neon-incentives?state=Gujarat` → 500 `{"incentives":[],"error":"DB error"}`.
 Probably pre-existing (no app code changed; `cloudbuild.yaml` doesn't touch env vars), but the start date is unknown.
 

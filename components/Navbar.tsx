@@ -83,8 +83,6 @@ const NAV: NavItem[] = [
         links: [
           { href: '/sector-pulse', label: 'India sector pulse' },
           { href: '/signal-radar', label: 'Signal radar' },
-          { href: '/screener', label: 'KPI screener' },
-          { href: '/capex-tracker', label: 'Capex & promise tracker' },
           { href: '/competitor-intel', label: 'Competitor intelligence' },
           { href: '/dpiit-lookup', label: 'DPIIT lookup' },
         ],
@@ -97,7 +95,6 @@ const NAV: NavItem[] = [
           { href: '/incentives', label: 'State incentives' },
           { href: '/compliance-map', label: 'License & compliance map' },
           { href: '/export-finder', label: 'Export finder' },
-          { href: '/tender-search', label: 'Government tender search' },
           { href: '/supply-chain', label: 'Supply chain flow' },
         ],
       },
@@ -127,12 +124,12 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0">
           <Image
-            src="/logo.png"
+            src="/logo-96.png"
             alt="businessideas.live"
-            width={192}
-            height={192}
-            quality={100}
-            className="h-10 w-auto"
+            width={40}
+            height={40}
+            unoptimized
+            className="h-10 w-10"
           />
           <span className="font-bold text-ink dark:text-slate-100 text-base sm:text-lg">
             <span className="text-brand-600 dark:text-brand-500">Business</span> Ideas

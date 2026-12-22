@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
+import { pointLabels } from '@/lib/trends/series'
 
 const CACHE_TTL        = 6 * 60 * 60 * 1000
 const SNAPSHOT_TTL_MS  = 30 * 24 * 60 * 60 * 1000  // 30 days
@@ -149,6 +150,17 @@ function analyseSeasonality(values: number[], labels: string[]): string | null {
   return `Demand peaks in ${rangeStr} — likely driven by ${contexts.join(' / ')}`
 }
 
+/** Dates and seasonality are derived here, so older cached entries get correct ones too. */
+function present(entry: CacheEntry, months: number, geo: string) {
+  const { ts, ...rest } = entry
+  const labels = pointLabels(rest.values.length, months, ts)
+  return {
+    ...rest,
+    labels,
+    seasonalInsight: geo.startsWith('IN') ? analyseSeasonality(rest.values, labels) : null,
+  }
+}
+
 // ── Fetch helpers ─────────────────────────────────────────────────────────────
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([p, new Promise<T>(r => setTimeout(() => r(fallback), ms))])
@@ -214,8 +226,7 @@ export async function GET(req: NextRequest) {
   // 1. In-memory cache (hot)
   const cached = cache.get(cacheKey)
   if (cached && Date.now() - cached.ts < CACHE_TTL) {
-    const { ts, ...rest } = cached
-    return NextResponse.json(rest)
+    return NextResponse.json(present(cached, months, geo))
   }
 
   // 2. Persistent snapshot (survives restarts; refreshed every 30 days)
@@ -223,8 +234,7 @@ export async function GET(req: NextRequest) {
   const snapped = snap[cacheKey]
   if (snapped && Date.now() - snapped.ts < SNAPSHOT_TTL_MS) {
     cache.set(cacheKey, snapped)        // warm in-memory cache
-    const { ts, ...rest } = snapped
-    return NextResponse.json(rest)
+    return NextResponse.json(present(snapped, months, geo))
   }
 
   // 3. Live fetch from Google Trends
@@ -251,38 +261,27 @@ export async function GET(req: NextRequest) {
   // No data — if rate-limited, fall back to any stale snapshot rather than showing an error
   if (!best.values.length) {
     if (anyTimedOut && snapped?.values?.length) {
-      const { ts, ...staleRest } = snapped
-      return NextResponse.json({ ...staleRest, stale: true })
+      return NextResponse.json({ ...present(snapped, months, geo), stale: true })
     }
     return NextResponse.json({ rateLimited: anyTimedOut, values: [], labels: [], cities: [], bestKeyword: keyword, allTried: variants, seasonalInsight: null })
   }
-
-  // Build labels
-  const now = new Date()
-  const labels = best.values.map((_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth() - (best.values.length - 1 - i), 1)
-    return `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`
-  })
 
   // Geo breakdown (states if India-level, cities if state-level)
   await new Promise(r => setTimeout(r, 400))
   const resolution = geo === 'IN' ? 'REGION' : 'CITY'
   const cities = await fetchByRegion(gt, best.keyword, geo, resolution)
 
-  const seasonalInsight = geo.startsWith('IN') ? analyseSeasonality(best.values, labels) : null
-
   const entry: CacheEntry = {
     bestKeyword: best.keyword,
     allTried: results.map(r => r.keyword),
     values: best.values,
-    labels,
+    labels: [],
     cities,
-    seasonalInsight,
+    seasonalInsight: null,
     ts: Date.now(),
   }
   cache.set(cacheKey, entry)
   saveSnapshot(cacheKey, entry)   // persist so restarts don't re-fetch
 
-  const { ts, ...rest } = entry
-  return NextResponse.json(rest)
+  return NextResponse.json(present(entry, months, geo))
 }

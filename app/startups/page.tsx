@@ -5,8 +5,6 @@ import { STARTUPS_QUERY, STARTUPS_COUNT_QUERY } from '@/lib/sanity/queries'
 import type { Startup } from '@/lib/sanity/types'
 import {
   STARTUP_STAGE_LABELS,
-  STARTUP_STATUS_LABELS,
-  BUSINESS_MODEL_LABELS,
   FUNDING_RANGE_OPTIONS,
 } from '@/lib/sanity/types'
 
@@ -97,23 +95,9 @@ export default async function StartupsPage({ searchParams }: PageProps) {
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft dark:text-slate-400">
           Profiles, funding rounds, revenue snapshots and founder stories for{' '}
           <span className="tabular-nums font-medium text-ink dark:text-paper-dark">{count}</span>
-          {count === 1 ? ' Indian startup' : ' Indian startups'}. Filter to find your sector,
-          stage, or city. Design polish coming soon — this is the v1 scaffold.
+          {count === 1 ? ' Indian startup' : ' Indian startups'}.
         </p>
       </header>
-
-      {/* Minimal placeholder filter chips — full FilterSidebar component comes in design pass */}
-      <div className="mb-6 flex flex-wrap gap-2 text-xs text-ink-soft dark:text-slate-400">
-        <span className="rounded-full bg-surface-sunk dark:bg-surface-dark-raised px-3 py-1 tabular-nums">
-          Stages: {Object.keys(STARTUP_STAGE_LABELS).length}
-        </span>
-        <span className="rounded-full bg-surface-sunk dark:bg-surface-dark-raised px-3 py-1 tabular-nums">
-          Statuses: {Object.keys(STARTUP_STATUS_LABELS).length}
-        </span>
-        <span className="rounded-full bg-surface-sunk dark:bg-surface-dark-raised px-3 py-1 tabular-nums">
-          Models: {Object.keys(BUSINESS_MODEL_LABELS).length}
-        </span>
-      </div>
 
       {startups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line dark:border-line-dark bg-surface-sunk/40 dark:bg-surface-dark/40 py-24 text-center">
