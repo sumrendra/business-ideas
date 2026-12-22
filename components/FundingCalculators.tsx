@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react'
 
+import { CGTMSE, MUDRA, PMEGP_STATUS, cgtmseCover, type CgtmseCategory } from '@/lib/schemes'
+
 type Tab = 'mudra' | 'cgtmse' | 'pmegp' | 'emi'
 
 const inr = (n: number) => {
@@ -51,18 +53,18 @@ function MudraCalc() {
   const [amount, setAmount] = useState(500000)
 
   const tier = useMemo(() => {
-    if (amount <= 50000) return { name: 'Shishu', range: 'up to ₹50,000', rate: '8.0–10.5%', tenure: '3–5 years' }
-    if (amount <= 500000) return { name: 'Kishor', range: '₹50,001 – ₹5L', rate: '9.0–11.5%', tenure: '3–5 years' }
-    if (amount <= 1000000) return { name: 'Tarun', range: '₹5L – ₹10L', rate: '10.0–12.5%', tenure: '5–7 years' }
-    return { name: 'Tarun Plus', range: '₹10L – ₹20L', rate: '11.0–13.0%', tenure: '5–7 years (existing borrowers)' }
+    if (amount <= 50000) return { name: 'Shishu', range: 'Up to ₹50,000' }
+    if (amount <= 500000) return { name: 'Kishor', range: 'Above ₹50,000 and up to ₹5L' }
+    if (amount <= MUDRA.newBorrowerMax) return { name: 'Tarun', range: 'Above ₹5L and up to ₹10L' }
+    return { name: 'Tarun Plus', range: 'Above ₹10L and up to ₹20L' }
   }, [amount])
 
-  const eligible = amount > 0 && amount <= 2000000
+  const needsEarlierLoan = amount > MUDRA.newBorrowerMax
 
   return (
     <div className="space-y-6">
       <Header
-        title="MUDRA Loan Eligibility"
+        title="MUDRA Loan Category"
         subtitle="Pradhan Mantri MUDRA Yojana — collateral-free loans for non-farm micro and small enterprises"
       />
 
@@ -70,19 +72,19 @@ function MudraCalc() {
         label="Loan amount needed"
         value={amount}
         min={10000}
-        max={2000000}
+        max={MUDRA.max}
         step={10000}
         format={inr}
         onChange={setAmount}
       />
 
       <div className="rounded-xl border border-line bg-surface-sunk p-5 dark:border-line-dark dark:bg-surface-dark-raised">
-        <p className="text-xs font-bold uppercase tracking-wide text-brand-600">You qualify for the {tier.name} category</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-600">{tier.name} category</p>
         <p className="mt-1 text-3xl font-bold tabular-nums text-ink dark:text-white">{inr(amount)}</p>
-        <p className="mt-3 text-sm tabular-nums text-ink-soft dark:text-slate-400">{tier.range} · Interest {tier.rate} · Tenure {tier.tenure}</p>
+        <p className="mt-3 text-sm tabular-nums text-ink-soft dark:text-slate-400">{tier.range}. The lender sets the interest rate and repayment period.</p>
       </div>
 
-      <Stat label="Eligible" status={eligible ? 'positive' : 'caution'}>{eligible ? 'Yes — apply via any public sector bank, NBFC or RRB' : 'Above MUDRA cap; consider CGTMSE'}</Stat>
+      <Stat label="Who can apply" status={needsEarlierLoan ? 'caution' : 'positive'}>{needsEarlierLoan ? 'Only borrowers who have already taken and repaid a Tarun loan' : 'New and existing non-farm micro and small businesses'}</Stat>
 
       <Notes
         items={[
@@ -98,33 +100,23 @@ function MudraCalc() {
 // ── CGTMSE ───────────────────────────────────────────────────────────────────
 function CgtmseCalc() {
   const [amount, setAmount] = useState(2500000)
-  const [category, setCategory] = useState<'general' | 'micro' | 'women_ne'>('general')
+  const [category, setCategory] = useState<CgtmseCategory>('general')
 
-  const cap = 50000000 // ₹5 Cr
-
-  const cover = useMemo(() => {
-    if (amount > cap) return null
-    if (category === 'women_ne') return { pct: 90, label: 'Women, SC/ST, NE region & Aspirational districts' }
-    if (category === 'micro') return { pct: 85, label: 'Micro enterprises' }
-    if (amount <= 500000) return { pct: 85, label: 'Loans up to ₹5L' }
-    if (amount <= 5000000) return { pct: 75, label: 'Loans ₹5L – ₹50L' }
-    return { pct: 50, label: 'Loans above ₹50L' }
-  }, [amount, category])
-
-  const guaranteed = cover ? (amount * cover.pct) / 100 : 0
+  const pct = cgtmseCover(amount, category)
+  const guaranteed = pct === null ? 0 : (amount * pct) / 100
 
   return (
     <div className="space-y-6">
       <Header
         title="CGTMSE Cover Estimator"
-        subtitle="Credit Guarantee Fund — collateral-free credit up to ₹5 Cr for MSMEs"
+        subtitle="Credit Guarantee Fund — collateral-free credit up to ₹10 Cr for micro and small enterprises"
       />
 
       <Slider
         label="Loan amount"
         value={amount}
         min={100000}
-        max={50000000}
+        max={CGTMSE.max}
         step={100000}
         format={inr}
         onChange={setAmount}
@@ -134,35 +126,37 @@ function CgtmseCalc() {
         <label className="block text-sm font-medium text-ink-soft mb-2 dark:text-slate-300">Borrower category</label>
         <select
           value={category}
-          onChange={e => setCategory(e.target.value as 'general' | 'micro' | 'women_ne')}
+          onChange={e => setCategory(e.target.value as CgtmseCategory)}
           className="w-full min-h-[44px] rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100 dark:border-line-dark dark:bg-surface-dark-raised dark:text-white"
         >
           <option value="general">General</option>
           <option value="micro">Micro enterprise</option>
-          <option value="women_ne">Women / SC-ST / NE / Aspirational district</option>
+          <option value="women">Woman entrepreneur / Agniveer</option>
+          <option value="sc_st">SC/ST, person with disability, aspirational district or ZED certified</option>
+          <option value="north_east">North East, Jammu &amp; Kashmir or Ladakh</option>
         </select>
       </div>
 
       <div className="rounded-xl border border-line bg-surface-sunk p-5 dark:border-line-dark dark:bg-surface-dark-raised">
-        {cover ? (
+        {pct !== null ? (
           <>
             <p className="text-xs font-bold uppercase tracking-wide text-brand-600">Guarantee cover</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-ink dark:text-white">{cover.pct}% — {inr(guaranteed)}</p>
-            <p className="mt-3 text-sm text-ink-soft dark:text-slate-400">{cover.label}</p>
+            <p className="mt-1 text-3xl font-bold tabular-nums text-ink dark:text-white">{pct}% · {inr(guaranteed)}</p>
+            <p className="mt-3 text-sm text-ink-soft dark:text-slate-400">The share of the loan CGTMSE guarantees to the lender. You still owe the full loan.</p>
           </>
         ) : (
           <p className="flex items-start gap-1.5 text-sm text-alert">
             <span aria-hidden="true">⚠</span>
-            <span>Loan exceeds CGTMSE cap of ₹5 Cr.</span>
+            <span>Loan exceeds the CGTMSE limit of {CGTMSE.maxLabel}.</span>
           </p>
         )}
       </div>
 
       <Notes
         items={[
-          'Lender pays an annual guarantee fee (1.0–1.35% on outstanding) — typically passed through to borrower as a small spread',
+          'CGTMSE charges the lender an annual guarantee fee that rises with loan size. The lender may pass it on to you',
           'CGTMSE is a guarantee scheme, not a loan — apply through a member lending institution (most banks + many NBFCs)',
-          'Eligible borrower: any new or existing MSME engaged in manufacturing or service activity (excluding retail)',
+          'New and existing micro and small enterprises in manufacturing, services and trade can be covered. Agriculture and self-help groups are not',
         ]}
       />
     </div>
@@ -249,7 +243,8 @@ function PmegpCalc() {
       <Notes
         items={[
           'Apply through KVIC, KVIB or DIC via https://kviconline.gov.in/pmegpeportal',
-          'Only new units — existing businesses are not eligible',
+          PMEGP_STATUS,
+          'The main subsidy is for new units. Existing PMEGP and MUDRA units may apply for a second loan to expand',
           'Unit must run for 3 years post-disbursal for subsidy to be released from term-deposit lock-in',
         ]}
       />

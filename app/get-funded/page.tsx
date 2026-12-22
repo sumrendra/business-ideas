@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const RESOURCES = [
   {
     name: 'MUDRA Loan',
-    description: 'Loans up to ₹10L for micro and small enterprises under Pradhan Mantri MUDRA Yojana.',
+    description: 'Collateral-free loans for micro and small enterprises, up to ₹10L, or ₹20L if you have already repaid a Tarun loan.',
     tag: 'Government',
     href: 'https://mudra.org.in',
   },
@@ -47,7 +47,7 @@ const RESOURCES = [
   },
   {
     name: 'CGTMSE',
-    description: 'Credit Guarantee Fund scheme for MSMEs — collateral-free loans up to ₹2Cr through member banks.',
+    description: 'Credit guarantee for micro and small enterprises: collateral-free loans up to ₹10 Cr through member banks.',
     tag: 'Government',
     href: 'https://cgtmse.in',
   },

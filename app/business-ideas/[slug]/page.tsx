@@ -194,7 +194,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
     budget: '10l_50l',
     faqs: [
       { q: 'What business can I start with ₹20 lakh in India?', a: 'With ₹20 lakh, you can open a cloud kitchen, start a solar installation business, launch a franchise outlet, set up a small manufacturing unit, or build a tech product (SaaS/app). Break-even is typically 12–24 months.' },
-      { q: 'How do I get funding for a ₹10–50 lakh business in India?', a: 'CGTMSE provides collateral-free bank loans up to ₹2Cr. MUDRA Tarun covers up to ₹10L. Angel investors and seed funds are options for tech businesses. Stand-Up India offers ₹10L–₹1Cr for SC/ST and women.' },
+      { q: 'How do I get funding for a ₹10–50 lakh business in India?', a: 'CGTMSE guarantees collateral-free bank loans up to ₹10 Cr. MUDRA Tarun covers up to ₹10L, and Tarun Plus up to ₹20L if you have already repaid a Tarun loan. Angel investors and seed funds are options for tech businesses. Stand-Up India offers ₹10L–₹1Cr for SC/ST and women.' },
       { q: 'Is ₹50 lakh enough to start a manufacturing business in India?', a: 'Yes for small-scale manufacturing. PMEGP supports projects up to ₹50L in manufacturing with 15–35% subsidy. Sectors like food processing, garments, and home products are well-suited to this budget.' },
     ],
     related: ['low-investment', 'climate', 'fintech'],
@@ -590,7 +590,7 @@ export default async function IdeaPage({ params }: PageProps) {
             </div>
             <div>
               <p className="text-sm font-medium text-ink dark:text-paper-dark leading-tight">
-                BusinessIdeas.live Research
+                <Link href="/how-we-research" className="hover:text-brand-600">BusinessIdeas.live</Link>
               </p>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-soft dark:text-paper-dark leading-tight mt-0.5">
                 {publishedDate && <time dateTime={idea.published_at}>{publishedDate}</time>}

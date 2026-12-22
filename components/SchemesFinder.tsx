@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { SCHEMES_CHECKED } from '@/lib/schemes'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ export interface Scheme {
   forYouth: boolean
   portal: string
   highlight: string
+  checked?: boolean              // limits confirmed on SCHEMES_CHECKED (lib/schemes.ts)
 }
 
 // ─── Scheme Data ──────────────────────────────────────────────────────────────
@@ -43,16 +45,17 @@ const SCHEMES: Scheme[] = [
   // ── National — General ────────────────────────────────────────────────────
   {
     name: 'PM MUDRA Yojana',
-    description: 'Collateral-free loans for micro/small businesses under three tiers: Shishu (up to ₹50K), Kishore (up to ₹5L), and Tarun (up to ₹10L).',
+    description: 'Collateral-free loans in four tiers: Shishu (up to ₹50K), Kishor (up to ₹5L), Tarun (up to ₹10L) and Tarun Plus (up to ₹20L, only after repaying a Tarun loan).',
     eligibility: 'Non-corporate, non-farm small/micro enterprises. Any Indian citizen 18+.',
     level: 'national', sectors: ['all'], types: ['loan'], newOnly: false,
-    maxFundLakh: 10, forWomen: true, forDisabled: true, forScSt: true, forYouth: true,
+    maxFundLakh: 20, forWomen: true, forDisabled: true, forScSt: true, forYouth: true,
     portal: 'https://www.mudra.org.in',
-    highlight: 'Up to ₹10L — zero collateral',
+    highlight: 'Up to ₹10L, or ₹20L for repeat borrowers',
+    checked: true,
   },
   {
     name: 'PMEGP',
-    description: 'Capital subsidy of 15–35% of project cost for new manufacturing or service enterprises. Max project cost ₹50L (manufacturing) / ₹20L (services).',
+    description: 'Capital subsidy of 15–35% of project cost for new manufacturing or service enterprises. Max project cost ₹50L (manufacturing) / ₹20L (services). The last approval we could confirm ran to 31 March 2026, so check the portal for new applications.',
     eligibility: 'Any individual 18+. Only for new units — not for existing businesses.',
     level: 'national', sectors: ['all'], types: ['subsidy', 'loan'], newOnly: true,
     maxFundLakh: 50, forWomen: true, forDisabled: false, forScSt: true, forYouth: true,
@@ -61,48 +64,43 @@ const SCHEMES: Scheme[] = [
   },
   {
     name: 'Stand-Up India',
-    description: 'Bank loans of ₹10L to ₹1Cr for setting up a greenfield enterprise in manufacturing, services, or trading. At least one loan per bank branch.',
-    eligibility: 'SC/ST and women entrepreneurs only.',
+    description: 'Bank loans above ₹10L and up to ₹1Cr to set up a new business in manufacturing, services, trading or agri-allied work. Approved until 31 March 2031.',
+    eligibility: 'Women, SC and ST entrepreneurs setting up a new business.',
     level: 'national', sectors: ['all'], types: ['loan'], newOnly: true,
     maxFundLakh: 100, forWomen: true, forDisabled: false, forScSt: true, forYouth: false,
     portal: 'https://www.standupmitra.in',
     highlight: '₹10L–₹1Cr for SC/ST & Women',
+    checked: true,
   },
   {
     name: 'CGTMSE',
-    description: 'Credit guarantee for collateral-free loans up to ₹5Cr through member lending institutions. Covers up to 85% of the loan amount.',
+    description: 'Credit guarantee for collateral-free loans up to ₹10 Cr through member lenders. Covers 75% to 90% of the loan, depending on the borrower.',
     eligibility: 'New and existing micro/small enterprises. Apply through member banks.',
     level: 'national', sectors: ['all'], types: ['loan'], newOnly: false,
-    maxFundLakh: 500, forWomen: false, forDisabled: false, forScSt: false, forYouth: false,
+    maxFundLakh: 1000, forWomen: false, forDisabled: false, forScSt: false, forYouth: false,
     portal: 'https://www.cgtmse.in',
-    highlight: 'Up to ₹5Cr — no collateral via banks',
-  },
-  {
-    name: 'Startup India Seed Fund',
-    description: 'Grants up to ₹20L for PoC/prototype; debt/convertible notes up to ₹1.5Cr for market entry — disbursed via empanelled incubators.',
-    eligibility: 'DPIIT-recognised startup, incorporated within 2 years of application.',
-    level: 'national', sectors: ['all'], types: ['grant', 'loan'], newOnly: true,
-    maxFundLakh: 150, forWomen: false, forDisabled: false, forScSt: false, forYouth: true,
-    portal: 'https://seedfund.startupindia.gov.in',
-    highlight: 'Up to ₹20L grant + ₹1.5Cr debt via incubators',
+    highlight: 'Up to ₹10 Cr without collateral, via banks',
+    checked: true,
   },
   {
     name: 'Startup India Recognition & Tax Holiday',
-    description: '3-year income tax holiday (80-IAC), angel tax relief, self-certification for 9 labour laws, and a fast-track IPR filing scheme.',
-    eligibility: 'Incorporated <10 years, annual turnover <₹100Cr, working on innovation/scalable model.',
+    description: 'DPIIT recognition opens up a 3-year income tax holiday (80-IAC, separate approval needed), self-certification under some labour laws and faster patent filing.',
+    eligibility: 'Under 10 years old with turnover up to ₹200 Cr. Deep tech startups: under 20 years and up to ₹300 Cr. Must be innovative or scalable.',
     level: 'national', sectors: ['technology', 'all'], types: ['grant'], newOnly: true,
     maxFundLakh: 0, forWomen: false, forDisabled: false, forScSt: false, forYouth: true,
     portal: 'https://startupindia.gov.in/content/sih/en/startupgov/recognition.html',
-    highlight: '3-year tax holiday + angel tax relief',
+    highlight: 'Access to a 3-year tax holiday',
+    checked: true,
   },
   {
     name: 'PM SVANidhi',
-    description: 'Working capital micro-loans of ₹10K → ₹20K → ₹50K for street vendors with interest subsidy and credit score benefits.',
+    description: 'Working capital loans for street vendors in three steps, ₹15K, ₹25K and ₹50K, with an interest subsidy. Lending is approved until 31 March 2030.',
     eligibility: 'Urban street vendors with Letter of Recommendation or vendor certificate from TVC.',
     level: 'national', sectors: ['retail', 'food'], types: ['loan'], newOnly: false,
     maxFundLakh: 0.5, forWomen: true, forDisabled: false, forScSt: true, forYouth: false,
     portal: 'https://pmsvanidhi.mohua.gov.in',
     highlight: 'Up to ₹50K for street vendors',
+    checked: true,
   },
   {
     name: 'PM Vishwakarma Yojana',
@@ -112,15 +110,6 @@ const SCHEMES: Scheme[] = [
     maxFundLakh: 3, forWomen: true, forDisabled: false, forScSt: true, forYouth: true,
     portal: 'https://pmvishwakarma.gov.in',
     highlight: '₹15K toolkit + loans at 5% interest',
-  },
-  {
-    name: 'CLCSS — Capital Subsidy for Tech Upgrade',
-    description: '15% upfront capital subsidy (max ₹15L) for MSMEs upgrading to proven technology in their sector.',
-    eligibility: 'Existing micro/small enterprises applying through scheduled commercial banks.',
-    level: 'national', sectors: ['manufacturing', 'textile'], types: ['subsidy'], newOnly: false,
-    maxFundLakh: 15, forWomen: false, forDisabled: false, forScSt: false, forYouth: false,
-    portal: 'https://msme.gov.in/clcss',
-    highlight: '15% capital subsidy — max ₹15L',
   },
   {
     name: 'Mahila Udyam Nidhi (SIDBI)',
@@ -195,15 +184,6 @@ const SCHEMES: Scheme[] = [
     highlight: 'Govt tender access + raw material procurement',
   },
   {
-    name: 'TUFS — Textile Machinery Subsidy',
-    description: 'Interest reimbursement and capital subsidy for textile, garment, and technical textile units upgrading to benchmark machinery.',
-    eligibility: 'Existing textile sector units upgrading technology.',
-    level: 'national', sectors: ['textile'], types: ['subsidy', 'loan'], newOnly: false,
-    maxFundLakh: 0, forWomen: false, forDisabled: false, forScSt: false, forYouth: false,
-    portal: 'https://texmin.nic.in/schemes/atufs',
-    highlight: 'Subsidy on textile machinery upgradation',
-  },
-  {
     name: 'Udyam Registration (Free)',
     description: 'Free online MSME registration unlocking all government scheme benefits, priority sector lending, and procurement preferences.',
     eligibility: 'All micro, small, and medium enterprises — mandatory first step.',
@@ -269,7 +249,7 @@ const SCHEMES: Scheme[] = [
     highlight: '4–20% incentive on incremental production',
   },
   {
-    name: 'DPIIT Udyog Aadhar — IP Fast Track',
+    name: 'Startup India — Patent & Trademark Rebate',
     description: '80% rebate on patent filing fees and 50% rebate on trademark fees for DPIIT-recognised startups.',
     eligibility: 'DPIIT-recognised startups during their recognition period.',
     level: 'national', sectors: ['technology', 'all'], types: ['subsidy'], newOnly: false,
@@ -576,6 +556,9 @@ export default function SchemesFinder() {
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-soft dark:text-slate-500 mb-0.5">Who can apply</p>
           <p className="text-xs text-ink-soft dark:text-slate-300">{s.eligibility}</p>
         </div>
+        {s.checked && (
+          <p className="text-xs text-ink-soft dark:text-slate-400">Checked {SCHEMES_CHECKED}</p>
+        )}
 
         {/* Types + CTA */}
         <div className="flex items-center justify-between gap-2 mt-auto pt-1">
