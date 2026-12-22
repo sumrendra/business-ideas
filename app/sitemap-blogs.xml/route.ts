@@ -1,54 +1,27 @@
 import { client } from '@/lib/sanity/client'
 import { POST_SLUGS_QUERY, POLICY_PULSE_SLUGS_QUERY } from '@/lib/sanity/queries'
-import { ALL_SLUGS } from '@/app/blogs/[slug]/config'
+import { LANDING_PAGES } from '@/app/blogs/[slug]/config'
+import { fetchIdeaDates, ideasUpdated, urlset } from '@/lib/sitemap'
 
-const BASE = 'https://businessideas.live'
-
-function url(loc: string, lastmod: string, priority = '0.9') {
-  return `  <url>
-    <loc>${loc}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>${priority}</priority>
-  </url>`
-}
+type Slug = { slug: string; lastmod: string }
 
 export async function GET() {
-  const today = new Date().toISOString().split('T')[0]
-
-  const [postSlugs, policySlugsList] = await Promise.all([
-    client.fetch<{ slug: string; lastmod: string }[]>(POST_SLUGS_QUERY, {}, { cache: 'no-store' }),
-    client.fetch<{ slug: string; lastmod: string }[]>(POLICY_PULSE_SLUGS_QUERY, {}, { cache: 'no-store' }),
+  const [posts, policy, ideas] = await Promise.all([
+    client.fetch<Slug[]>(POST_SLUGS_QUERY, {}, { cache: 'no-store' }),
+    client.fetch<Slug[]>(POLICY_PULSE_SLUGS_QUERY, {}, { cache: 'no-store' }),
+    fetchIdeaDates(),
   ])
+  const policySlugs = new Set(policy.map((p) => p.slug))
 
-  const policySlugSet = new Set(policySlugsList.map(p => p.slug))
-  const landingSlugSet = new Set(ALL_SLUGS)
-
-  // /blogs/ landing pages (SEO keyword list pages)
-  const landingUrls = ALL_SLUGS.map(slug => url(`${BASE}/blogs/${slug}`, today, '0.9'))
-
-  // /policy-pulse/[slug] pages republish public press releases and are noindex, so they are
-  // deliberately NOT listed here. (policySlugSet below still keeps them out of the /blog/ list.)
-
-  // /blog/[slug] — regular blog posts only (no landing pages, no policy-pulse)
-  const blogUrls = postSlugs
-    .filter(p => !landingSlugSet.has(p.slug) && !policySlugSet.has(p.slug))
-    .map(p => {
-      const date = p.lastmod ? p.lastmod.split('T')[0] : today
-      return url(`${BASE}/blog/${p.slug}`, date, '0.8')
-    })
-
-  const allUrls = [...landingUrls, ...blogUrls].join('\n')
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls}
-</urlset>`
-
-  return new Response(xml, {
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
-    },
-  })
+  return urlset([
+    // /blogs/ landing pages list ideas, so they change when those ideas do.
+    ...Object.entries(LANDING_PAGES).map(([slug, page]) => ({
+      path: `/blogs/${slug}`,
+      lastmod: ideasUpdated(ideas, page.filters),
+    })),
+    // /policy-pulse/ pages republish press releases and are noindex, so they are not listed.
+    ...posts
+      .filter((p) => !LANDING_PAGES[p.slug] && !policySlugs.has(p.slug))
+      .map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.lastmod })),
+  ])
 }

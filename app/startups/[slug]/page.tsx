@@ -3,7 +3,11 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import { readClient } from '@/lib/sanity/client'
-import { STARTUP_BY_SLUG_QUERY, STARTUP_SLUGS_QUERY } from '@/lib/sanity/queries'
+import { STARTUP_BY_SLUG_QUERY, STARTUP_SLUGS_QUERY, STARTUPS_FOR_LINKING_QUERY } from '@/lib/sanity/queries'
+import { Ld, breadcrumbSchema, companyPageSchema } from '@/lib/jsonld'
+import { ring } from '@/lib/related'
+import { cleanStory, decodeEntities } from '@/lib/clean-text'
+import { urlFor } from '@/lib/sanity/image'
 import { clip, isStartupIndexable, isWikipediaStory } from '@/lib/seo'
 import type { Startup } from '@/lib/sanity/types'
 import {
@@ -102,6 +106,16 @@ export default async function StartupPage({ params }: Props) {
   )
   if (!s) notFound()
 
+  const allStartups = await readClient.fetch<{ slug: string; name: string; tagline?: string; industry?: string }[]>(
+    STARTUPS_FOR_LINKING_QUERY,
+    {},
+    { next: { tags: ['startups'] } },
+  )
+  const peers = allStartups.filter((p) => p.industry === s.industry && p.slug !== s.slug)
+  const inIndustry = peers.length >= 2
+  const moreStartups = ring(inIndustry ? peers : allStartups, s.slug, 4)
+  const pageUrl = `${BASE}/startups/${s.slug}`
+
   const financials = (s.financials ?? [])
     .slice()
     .sort((a, b) => (b.fiscal_year ?? '').localeCompare(a.fiscal_year ?? ''))
@@ -114,6 +128,31 @@ export default async function StartupPage({ params }: Props) {
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 text-ink dark:text-paper-dark">
+      <Ld data={breadcrumbSchema([
+        { name: 'Home', url: BASE },
+        { name: 'Startups', url: `${BASE}/startups` },
+        { name: s.name, url: pageUrl },
+      ])} />
+      <Ld data={companyPageSchema({
+        name: s.name,
+        url: pageUrl,
+        description: s.short_description ?? s.tagline,
+        legalName: s.legal_name,
+        website: s.website,
+        logo: s.logo ? urlFor(s.logo).width(256).url() : undefined,
+        foundedYear: s.founded_year,
+        city: s.hq_city,
+        state: s.hq_state,
+        founders: s.founders?.map((f) => ({ name: f.name, url: `${BASE}/founders/${f.slug}` })),
+      })} />
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-soft dark:text-slate-400">
+        <Link href="/" className="hover:text-brand-600">Home</Link>
+        <span className="mx-2">/</span>
+        <Link href="/startups" className="hover:text-brand-600">Startups</Link>
+        <span className="mx-2">/</span>
+        <span className="text-ink dark:text-paper-dark">{s.name}</span>
+      </nav>
+
       {/* Identity */}
       <header className="mb-6">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-600">
@@ -265,7 +304,7 @@ export default async function StartupPage({ params }: Props) {
         <Section title="The full story">
           <div className="max-w-[68ch] space-y-4 text-base leading-relaxed text-ink-soft dark:text-slate-200">
             <PortableText
-              value={s.long_story as Parameters<typeof PortableText>[0]['value']}
+              value={cleanStory(s.long_story) as Parameters<typeof PortableText>[0]['value']}
               components={STORY_COMPONENTS}
             />
           </div>
@@ -296,8 +335,8 @@ export default async function StartupPage({ params }: Props) {
                 <li key={m._key ?? `${m.date}-${m.title}`} className="flex gap-3">
                   <span className="w-24 shrink-0 tabular-nums text-ink-soft dark:text-slate-400">{m.date ?? '—'}</span>
                   <span className="border-l border-line dark:border-line-dark pl-3">
-                    <span className="font-semibold text-ink dark:text-paper-dark">{m.title}</span>
-                    {m.description && <span className="text-ink-soft dark:text-slate-400"> — {m.description}</span>}
+                    <span className="font-semibold text-ink dark:text-paper-dark">{decodeEntities(m.title)}</span>
+                    {m.description && <span className="text-ink-soft dark:text-slate-400"> — {decodeEntities(m.description)}</span>}
                   </span>
                 </li>
               ))}
@@ -354,6 +393,21 @@ export default async function StartupPage({ params }: Props) {
                   </a>
                 )}
                 {d.last_fetched && <span className="tabular-nums"> · last fetched {d.last_fetched.split('T')[0]}</span>}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {moreStartups.length > 0 && (
+        <Section title={inIndustry ? `More ${s.industry} startups` : 'More startups'}>
+          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+            {moreStartups.map((m) => (
+              <li key={m.slug} className="border-b border-line dark:border-line-dark py-3">
+                <Link href={`/startups/${m.slug}`} className="font-semibold text-ink dark:text-paper-dark hover:text-brand-700 dark:hover:text-brand-100">
+                  {m.name}
+                </Link>
+                {m.tagline && <p className="mt-0.5 text-sm text-ink-soft dark:text-slate-400 line-clamp-1">{m.tagline}</p>}
               </li>
             ))}
           </ul>

@@ -52,7 +52,7 @@ export const IDEAS_QUERY = groq`
     && ($difficulty  == "" || difficulty_level   == $difficulty)
     && (count($tags) == 0  || count(tags[@ in $tags]) > 0)
     && ($search      == "" || [title, description, industry, tags[]] match $search)
-  ] | order(featured desc, published_at desc) {
+  ] | order(featured desc, published_at desc, _id asc) [0...$limit] {
     ${IDEA_CARD_FIELDS}
   }
 `
@@ -110,18 +110,19 @@ export const IDEA_BY_SLUG_QUERY = groq`
   }
 `
 
-export const PEOPLE_ALSO_VIEWED_QUERY = groq`
-  *[
-    _type == "businessIdea"
-    && defined(slug.current)
-    && defined(published_at)
-    && slug.current != $slug
-    && (industry == $industry || count(tags[@ in $tags]) > 0)
-  ] {
-    ${IDEA_CARD_FIELDS},
-    "_industryMatch": industry == $industry,
-    "_tagMatch": count(tags[@ in $tags])
-  } | order(_industryMatch desc, _tagMatch desc, featured desc, published_at desc)[0...4]
+/** Light list of every idea, used to choose related ideas (lib/related.ts). */
+export const ALL_IDEAS_FOR_LINKING_QUERY = groq`
+  *[_type == "businessIdea" && defined(slug.current) && defined(published_at)] {
+    "slug": slug.current,
+    industry,
+    tags
+  }
+`
+
+export const IDEAS_BY_SLUGS_QUERY = groq`
+  *[_type == "businessIdea" && slug.current in $slugs] {
+    ${IDEA_CARD_FIELDS}
+  }
 `
 
 export const IDEA_SLUGS_QUERY = groq`
@@ -165,17 +166,6 @@ export const SECTOR_COUNTS_QUERY = groq`
   }
 `
 
-export const RELATED_IDEAS_QUERY = groq`
-  *[
-    _type == "businessIdea"
-    && defined(slug.current)
-    && slug.current != $slug
-    && (industry == $industry || count(tags[@ in $tags]) > 0)
-  ] | order(featured desc, published_at desc)[0...3] {
-    ${IDEA_CARD_FIELDS}
-  }
-`
-
 export const RELATED_IDEAS_FOR_POST_QUERY = groq`
   *[
     _type == "businessIdea"
@@ -186,12 +176,8 @@ export const RELATED_IDEAS_FOR_POST_QUERY = groq`
   }
 `
 
-export const RELATED_POSTS_FOR_IDEA_QUERY = groq`
-  *[
-    _type == "post"
-    && defined(slug.current)
-    && count(tags[@ in $tags]) > 0
-  ] | order(published_at desc)[0...3] {
+export const POSTS_BY_SLUGS_QUERY = groq`
+  *[_type == "post" && slug.current in $slugs] {
     ${POST_CARD_FIELDS}
   }
 `
@@ -222,7 +208,10 @@ export const IDEA_TAGS_QUERY = groq`
   array::unique(*[_type == "businessIdea" && defined(tags)].tags[])
 `
 
-/** Paginated version — pass $from (0-based), $to (inclusive), and $sort */
+/**
+ * Paginated version: pass $from (0-based), $to (inclusive), and $sort.
+ * The final _id sort keeps ideas with equal dates from repeating or going missing between pages.
+ */
 export const IDEAS_PAGE_QUERY = groq`
   *[
     _type == "businessIdea"
@@ -273,7 +262,8 @@ export const IDEAS_PAGE_QUERY = groq`
       99
     ) asc,
     featured desc,
-    published_at desc
+    published_at desc,
+    _id asc
   ) [$from..$to] {
     ${IDEA_CARD_FIELDS}
   }
@@ -323,6 +313,8 @@ export const RELATED_POSTS_QUERY = groq`
     _type == "post"
     && defined(slug.current)
     && slug.current != $slug
+    && !(slug.current in $exclude)
+    && !("policy-pulse" in coalesce(tags, []))
     && category == $category
   ] | order(published_at desc)[0...3] {
     ${POST_CARD_FIELDS}
@@ -429,8 +421,9 @@ export const RECENT_POSTS_QUERY = groq`
   }
 `
 
+/** Our own guides only. Policy Pulse items are republished press releases, so we don't recommend them. */
 export const ALL_POSTS_FOR_LINKING_QUERY = groq`
-  *[_type == "post" && defined(slug.current) && defined(title)] {
+  *[_type == "post" && defined(slug.current) && defined(title) && !("policy-pulse" in coalesce(tags, []))] {
     "slug": slug.current,
     title,
     tags
@@ -531,7 +524,7 @@ export const STARTUPS_QUERY = groq`
         || coalesce(total_funding_raised, 0) <= $fundingMax
     )
     && ($search == "" || [name, legal_name, tagline, short_description, industry, sub_industry, tags[]] match $search)
-  ] | order(featured desc, coalesce(last_updated_at, published_at) desc) [$from..$to] {
+  ] | order(featured desc, coalesce(last_updated_at, published_at) desc, _id asc) [$from..$to] {
     ${STARTUP_CARD_FIELDS}
   }
 `
@@ -618,6 +611,16 @@ export const RECENT_STARTUPS_QUERY = groq`
   *[_type == "startup" && defined(published_at)]
   | order(coalesce(last_updated_at, published_at) desc)[0...6] {
     ${STARTUP_CARD_FIELDS}
+  }
+`
+
+/** Light list of indexable startups, used to link profiles to each other. */
+export const STARTUPS_FOR_LINKING_QUERY = groq`
+  *[_type == "startup" && defined(slug.current) && ${STARTUP_INDEXABLE_GROQ}] {
+    "slug": slug.current,
+    name,
+    tagline,
+    industry
   }
 `
 

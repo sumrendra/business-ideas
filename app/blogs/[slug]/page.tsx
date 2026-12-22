@@ -2,12 +2,16 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { client } from '@/lib/sanity/client'
-import { IDEAS_QUERY } from '@/lib/sanity/queries'
+import { IDEAS_QUERY, IDEAS_COUNT_QUERY } from '@/lib/sanity/queries'
+import { Ld, breadcrumbSchema, collectionPageSchema } from '@/lib/jsonld'
 import type { Idea } from '@/lib/sanity/types'
 import IdeaCard from '@/components/IdeaCard'
 import { LANDING_PAGES, ALL_SLUGS } from './config'
 
 const BASE = 'https://businessideas.live'
+
+/** Showing every match made these pages up to 1.2 MB of HTML. The full list is one tap away. */
+const IDEAS_SHOWN = 24
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -49,45 +53,31 @@ export default async function BlogLandingPage({ params }: PageProps) {
     search:     filters.search     ?? '',
   }
 
-  const ideas = await client.fetch<Idea[]>(
-    IDEAS_QUERY,
-    queryParams,
-    { next: { tags: ['business-ideas'] } }
+  const [ideas, total] = await Promise.all([
+    client.fetch<Idea[]>(
+      IDEAS_QUERY,
+      { ...queryParams, limit: config.limit ?? IDEAS_SHOWN },
+      { next: { tags: ['business-ideas'] } }
+    ),
+    client.fetch<number>(IDEAS_COUNT_QUERY, queryParams, { next: { tags: ['business-ideas'] } }),
+  ])
+  const listParams = new URLSearchParams(
+    Object.entries(queryParams).filter((e): e is [string, string] => typeof e[1] === 'string' && !!e[1]),
   )
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: config.h1,
-    description: config.description,
-    url: `${BASE}/blogs/${slug}`,
-    publisher: {
-      '@type': 'Organization',
-      name: 'BusinessIdeas.live',
-      url: BASE,
-    },
-  }
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${BASE}/` },
-      { '@type': 'ListItem', position: 2, name: 'Business Ideas', item: `${BASE}/business-ideas` },
-      { '@type': 'ListItem', position: 3, name: config.h1, item: `${BASE}/blogs/${slug}` },
-    ],
-  }
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <Ld data={collectionPageSchema({
+        title: config.h1,
+        description: config.description,
+        url: `${BASE}/blogs/${slug}`,
+        items: ideas.map((i) => ({ name: i.title, url: `${BASE}/business-ideas/${i.slug}` })),
+      })} />
+      <Ld data={breadcrumbSchema([
+        { name: 'Home', url: BASE },
+        { name: 'Business Ideas', url: `${BASE}/business-ideas` },
+        { name: config.h1, url: `${BASE}/blogs/${slug}` },
+      ])} />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-indigo-600 to-indigo-800 text-white">
@@ -118,23 +108,20 @@ export default async function BlogLandingPage({ params }: PageProps) {
 
       {/* Intro */}
       <section className="mx-auto max-w-4xl px-4 py-10">
-        <p className="text-base text-slate-600 leading-relaxed">{config.intro}</p>
+        <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">{config.intro}</p>
       </section>
 
       {/* Ideas grid */}
       <section className="mx-auto max-w-6xl px-4 pb-14">
         {ideas.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 py-20 text-center">
-            <p className="text-slate-500">No ideas found. Check back soon — we add new ideas weekly.</p>
+            <p className="text-slate-500 dark:text-slate-400">No ideas found. Check back soon — we add new ideas weekly.</p>
             <Link href="/business-ideas" className="mt-4 inline-flex text-sm font-medium text-indigo-600 hover:underline">
               Browse all ideas →
             </Link>
           </div>
         ) : (
           <>
-            <p className="mb-6 text-sm text-slate-500">
-              Showing <span className="font-semibold text-slate-800">{ideas.length}</span> curated ideas
-            </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {ideas.map((idea) => (
                 <div key={idea._id}>
@@ -142,15 +129,22 @@ export default async function BlogLandingPage({ params }: PageProps) {
                 </div>
               ))}
             </div>
+            {!config.limit && total > ideas.length && (
+              <div className="mt-10 text-center">
+                <Link href={listParams.size ? `/business-ideas?${listParams}` : '/business-ideas'} className="btn-outline">
+                  See more ideas like these →
+                </Link>
+              </div>
+            )}
           </>
         )}
       </section>
 
       {/* CTA */}
-      <section className="border-t border-slate-100 bg-indigo-50">
+      <section className="border-t border-slate-100 dark:border-line-dark bg-indigo-50 dark:bg-surface-dark">
         <div className="mx-auto max-w-4xl px-4 py-12 text-center">
-          <h2 className="text-xl font-bold text-slate-900">Ready to start your business journey?</h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-paper-dark">Ready to start your business journey?</h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             Browse all our curated ideas, filter by budget and sector, and find the perfect fit.
           </p>
           <div className="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
