@@ -4,6 +4,7 @@ import {
   SEARCH_IDEAS_INDEX_QUERY,
   SEARCH_POSTS_INDEX_QUERY,
 } from '@/lib/sanity/queries'
+import { GUIDES, REPLACED_POST_SLUGS } from '@/lib/guides'
 import { TOOLS_CATALOG } from '@/lib/search/tools'
 import { FILTERS_CATALOG } from '@/lib/search/filters'
 import type { IdeaSearchDoc, PostSearchDoc, SearchIndex } from '@/lib/search/types'
@@ -48,7 +49,18 @@ export async function GET() {
     cover: i.cover ?? null,
   }))
 
-  const posts: PostSearchDoc[] = (rawPosts ?? []).map((p) => ({
+  // /blog/<guide> redirects to the guide, so guides can be listed like any other post.
+  const guides: PostSearchDoc[] = Object.entries(GUIDES).map(([slug, g]) => ({
+    kind: 'post',
+    slug,
+    title: g.title,
+    category: 'Guide',
+    tags: [],
+    featured: false,
+    cover: null,
+  }))
+
+  const posts: PostSearchDoc[] = guides.concat((rawPosts ?? []).filter((p) => !REPLACED_POST_SLUGS.includes(p.slug)).map((p) => ({
     kind: 'post',
     slug: p.slug,
     title: p.title,
@@ -56,7 +68,7 @@ export async function GET() {
     tags: p.tags ?? [],
     featured: p.featured ?? false,
     cover: p.cover ?? null,
-  }))
+  })))
 
   const body: SearchIndex = {
     ideas,
