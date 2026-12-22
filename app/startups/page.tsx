@@ -10,7 +10,7 @@ import {
 
 const STARTUPS_PER_PAGE = 24
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: 'Indian Startup Database — Revenue, Funding, Founders | BusinessIdeas.live',
   description:
     'Searchable database of Indian startups. Filter by industry, funding stage, city, and revenue band. Founders, financials, funding rounds, and timelines for every profile.',
@@ -22,6 +22,14 @@ export const metadata: Metadata = {
     url: 'https://businessideas.live/startups',
     type: 'website',
   },
+}
+
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  const { page: rawPage, ...filters } = await searchParams
+  const page = parseInt(rawPage ?? '1', 10) || 1
+  if (Object.values(filters).some(Boolean)) return { ...metadata, robots: { index: false, follow: true } }
+  if (page <= 1) return metadata
+  return { ...metadata, alternates: { canonical: `https://businessideas.live/startups?page=${page}` } }
 }
 
 interface PageProps {

@@ -76,13 +76,8 @@ const orgSchema = {
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'Business Ideas India',
+  name: 'BusinessIdeas.live',
   url: 'https://businessideas.live/',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: 'https://businessideas.live/business-ideas?search={search_term_string}',
-    'query-input': 'required name=search_term_string',
-  },
 }
 
 export default function RootLayout({

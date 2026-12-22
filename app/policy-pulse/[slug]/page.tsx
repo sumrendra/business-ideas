@@ -14,6 +14,7 @@ import TableOfContents, { type TocHeading } from '@/components/TableOfContents'
 import IdeaCard from '@/components/IdeaCard'
 import { RELATED_IDEAS_FOR_POST_QUERY } from '@/lib/sanity/queries'
 import type { Idea } from '@/lib/sanity/types'
+import { ALL_SLUGS } from '@/app/blogs/[slug]/config'
 import { Ld, articleSchema, breadcrumbSchema, faqSchema } from '@/lib/jsonld'
 
 interface PageProps {
@@ -115,7 +116,7 @@ export default async function PolicyPulsePostPage({ params }: PageProps) {
 
   const [relatedPosts, relatedIdeas] = await Promise.all([
     post.category
-      ? client.fetch<Post[]>(RELATED_POSTS_QUERY, { slug, category: post.category }, { next: { tags: ['posts'] } })
+      ? client.fetch<Post[]>(RELATED_POSTS_QUERY, { slug, category: post.category, exclude: ALL_SLUGS }, { next: { tags: ['posts'] } })
       : Promise.resolve([]),
     post.tags?.length
       ? client.fetch<Idea[]>(RELATED_IDEAS_FOR_POST_QUERY, { tags: post.tags }, { next: { tags: ['business-ideas'] } })

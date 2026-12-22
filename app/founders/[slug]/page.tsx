@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { readClient } from '@/lib/sanity/client'
 import { FOUNDER_BY_SLUG_QUERY, FOUNDER_SLUGS_QUERY } from '@/lib/sanity/queries'
 import { clip, isFounderIndexable } from '@/lib/seo'
+import { Ld, breadcrumbSchema, personPageSchema } from '@/lib/jsonld'
 import type { StartupFounder, Startup } from '@/lib/sanity/types'
 
 const BASE = 'https://businessideas.live'
@@ -46,9 +47,33 @@ export default async function FounderPage({ params }: Props) {
     { next: { tags: ['startup-founders', `founder:${slug}`] } },
   )
   if (!f) notFound()
+  const pageUrl = `${BASE}/founders/${f.slug}`
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 text-ink dark:text-paper-dark">
+      <Ld data={breadcrumbSchema([
+        { name: 'Home', url: BASE },
+        { name: 'Startups', url: `${BASE}/startups` },
+        { name: f.name, url: pageUrl },
+      ])} />
+      <Ld data={personPageSchema({
+        name: f.name,
+        url: pageUrl,
+        description: f.short_bio,
+        sameAs: [
+          f.linkedin_url,
+          f.twitter_handle && `https://x.com/${f.twitter_handle.replace(/^@/, '')}`,
+          f.personal_site,
+        ].filter((u): u is string => !!u),
+      })} />
+      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-soft dark:text-slate-400">
+        <Link href="/" className="hover:text-brand-600">Home</Link>
+        <span className="mx-2">/</span>
+        <Link href="/startups" className="hover:text-brand-600">Startups</Link>
+        <span className="mx-2">/</span>
+        <span className="text-ink dark:text-paper-dark">{f.name}</span>
+      </nav>
+
       <header className="mb-6">
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-600">
           Founder Profile

@@ -64,11 +64,66 @@ export function collectionPageSchema({
     name: title,
     description,
     url,
-    hasPart: items.map(item => ({
-      '@type': 'Article',
-      name: item.name,
-      url: item.url,
-    })),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: item.name,
+        url: item.url,
+      })),
+    },
+  }
+}
+
+/** A page about a company we don't own. Only facts shown on the page go in. */
+export function companyPageSchema(s: {
+  name: string; url: string; description?: string; legalName?: string; website?: string
+  logo?: string; foundedYear?: number; city?: string; state?: string
+  founders?: { name: string; url: string }[]
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: s.name,
+    url: s.url,
+    mainEntity: {
+      '@type': 'Organization',
+      name: s.name,
+      ...(s.legalName && s.legalName !== s.name && { legalName: s.legalName }),
+      ...(s.description && { description: s.description }),
+      ...(s.website && { url: s.website }),
+      ...(s.logo && { logo: s.logo }),
+      ...(s.foundedYear && { foundingDate: String(s.foundedYear) }),
+      ...(s.city && {
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: s.city,
+          ...(s.state && { addressRegion: s.state }),
+          addressCountry: 'IN',
+        },
+      }),
+      ...(s.founders?.length && {
+        founder: s.founders.map((f) => ({ '@type': 'Person', name: f.name, url: f.url })),
+      }),
+    },
+  }
+}
+
+export function personPageSchema(p: {
+  name: string; url: string; description?: string; sameAs?: string[]
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: p.url,
+    mainEntity: {
+      '@type': 'Person',
+      name: p.name,
+      ...(p.description && { description: p.description }),
+      ...(p.sameAs?.length && { sameAs: p.sameAs }),
+    },
   }
 }
 
@@ -76,7 +131,8 @@ export function Ld({ data }: { data: object }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      // Escape "<" so text from the CMS can never close the script tag.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
     />
   )
 }

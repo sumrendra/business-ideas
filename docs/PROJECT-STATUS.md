@@ -23,6 +23,13 @@ All traffic passes through a Cloudflare Worker that forwards to Cloud Run. It us
 ### Scheme limits
 Shared limits and their sources are in `lib/schemes.ts`; wording is in `components/SchemesFinder.tsx`. Entries with `checked: true` were confirmed on the date in `SCHEMES_CHECKED`. The other central schemes and all state schemes still need checking.
 
+### Search signals (Dec 2026)
+- **Sitemap dates** come from content dates only (`lib/sitemap.ts`). Pages with no content date are listed without one. Don't use `new Date()`.
+- **Related links** are chosen in `lib/related.ts`: relevant picks first, then a fixed rotation so every idea and startup is linked from another page. Policy Pulse items are not recommended as guides.
+- **Categories** live in `lib/categories.ts`; the pages and the sitemap both read them.
+- **`/blogs/` pages** show up to 24 ideas and are not linked from other pages yet. Next step: merge them into the blog and category pages.
+- **Imported startup text** can contain leftover Wikipedia code. `lib/clean-text.ts` removes it when the page is shown; the CMS records are unchanged.
+
 ### 🔴 P1 — `DATABASE_URL` is not set on the Cloud Run service
 **Update 22 Dec 2026:** the pages that need it (`/tender-search`, `/screener`, `/capex-tracker`) now redirect temporarily to `/tools` and are out of the menus. The state lookup on idea pages was replaced with a link to `/incentives`. To bring a tool back, set the variable, then remove its redirect in `next.config.mjs` and restore its menu entries.
 

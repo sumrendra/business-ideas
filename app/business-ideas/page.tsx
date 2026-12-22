@@ -58,11 +58,13 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const sp = await searchParams
   const isFiltered = !!(sp.industry || sp.budget || sp.saturation || sp.difficulty || sp.tags || sp.search || sp.sort)
+  const page = parseInt(sp.page ?? '1', 10) || 1
+  const canonical = `https://businessideas.live/business-ideas${!isFiltered && page > 1 ? `?page=${page}` : ''}`
   return {
     title: 'Browse Business Ideas in India – Filter by Budget, Sector & Difficulty',
     description:
       'Explore business ideas in India filtered by investment, category, scalability, and profit potential. Find the right opportunity for you.',
-    alternates: { canonical: 'https://businessideas.live/business-ideas' },
+    alternates: { canonical },
     robots: isFiltered ? { index: false, follow: true } : undefined,
     openGraph: {
       title: 'Browse Business Ideas in India – Filter by Budget, Sector & Difficulty',

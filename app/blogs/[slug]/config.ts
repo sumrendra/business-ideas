@@ -11,6 +11,8 @@ export interface LandingPageConfig {
     tags?: string[]
     search?: string
   }
+  /** Show exactly this many ideas, for titles that promise a number. */
+  limit?: number
 }
 
 export const LANDING_PAGES: Record<string, LandingPageConfig> = {
@@ -19,7 +21,7 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
     h1: 'Best Business Ideas in India 2026',
     description: 'Discover the best business ideas in India for 2026 with high profit potential and low risk. Curated for Indian entrepreneurs with investment details, setup steps, and funding options.',
     intro: 'India is one of the fastest-growing economies in the world. Whether you are looking for a side hustle or a full-time venture, these are business ideas suited to the Indian market.',
-    filters: { saturation: 'proven' },
+    filters: {},
   },
   'small-business-ideas-low-budget': {
     title: 'Small Business Ideas with Low Budget in India 2026',
@@ -115,9 +117,9 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'profitable-small-business-ideas': {
     title: 'Most Profitable Small Business Ideas in India 2026',
     h1: 'Most Profitable Small Business Ideas in India 2026',
-    description: 'Find the most profitable small business ideas in India with high margins and scalable potential. Data-backed ideas for serious entrepreneurs.',
-    intro: 'Profitability is not just about revenue — it\'s about margins, repeatability, and growth. These small business ideas in India are the ones with the highest estimated margins.',
-    filters: { saturation: 'proven' },
+    description: 'Small business ideas in India that need ₹1 lakh to ₹10 lakh to start. Compare estimated margins, setup costs and break-even times.',
+    intro: 'Profitability is not just about revenue — it\'s about margins, repeatability, and growth. These ideas need an estimated ₹1 lakh to ₹10 lakh to start and serve markets that are still growing. Compare the estimated margin on each page before you choose.',
+    filters: { budget: '1l_10l', saturation: 'validated' },
   },
   'high-profit-low-cost-business-ideas': {
     title: 'High Profit Low Cost Business Ideas in India 2026',
@@ -143,9 +145,10 @@ export const LANDING_PAGES: Record<string, LandingPageConfig> = {
   'top-10-small-business-ideas': {
     title: 'Top 10 Small Business Ideas in India 2026 – Editor\'s Picks',
     h1: 'Top 10 Small Business Ideas in India 2026',
-    description: 'Our curated top 10 small business ideas for India in 2026. Chosen for estimated margin, market demand, and ease of starting.',
-    intro: 'With hundreds of options, choosing the right business idea is the hardest part. Here are 10 small business ideas in India, chosen for demand, estimated margins and ease of starting.',
-    filters: { saturation: 'proven', difficulty: 'beginner' },
+    description: 'Our curated top 10 small business ideas for India in 2026. Chosen for ease of starting and growing demand.',
+    intro: 'With hundreds of options, choosing the right business idea is the hardest part. Here are 10 small business ideas in India that suit beginners and serve markets that are still growing.',
+    filters: { saturation: 'validated', difficulty: 'beginner' },
+    limit: 10,
   },
   'startup-business-ideas-india': {
     title: 'Startup Business Ideas in India 2026 – Build the Next Big Thing',

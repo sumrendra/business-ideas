@@ -107,7 +107,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const [relatedPosts, relatedIdeas] = await Promise.all([
     post.category
-      ? client.fetch<Post[]>(RELATED_POSTS_QUERY, { slug, category: post.category }, { next: { tags: ['posts'] } })
+      ? client.fetch<Post[]>(RELATED_POSTS_QUERY, { slug, category: post.category, exclude: Object.keys(LANDING_PAGES) }, { next: { tags: ['posts'] } })
       : Promise.resolve([]),
     post.tags?.length
       ? client.fetch<Idea[]>(RELATED_IDEAS_FOR_POST_QUERY, { tags: post.tags }, { next: { tags: ['business-ideas'] } })
@@ -324,6 +324,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                                 src={urlFor(value).width(800).url()}
                                 alt={value.alt || ''}
                                 fill
+                                sizes="(min-width: 1024px) 800px, 100vw"
                                 className="object-cover"
                               />
                             </div>
@@ -407,6 +408,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                               src={relatedCover}
                               alt={related.cover_image?.alt || related.title}
                               fill
+                              sizes="(min-width: 640px) 33vw, 100vw"
                               className="object-cover transition-transform duration-300 hover:scale-105"
                             />
                           ) : (
