@@ -544,7 +544,7 @@ export default async function IdeaPage({ params }: PageProps) {
           </>
         )}
         <span className="mx-2">/</span>
-        <span className="truncate text-ink dark:text-paper-dark">{idea.title}</span>
+        <span className="text-ink dark:text-paper-dark">{idea.title}</span>
       </nav>
 
       {/* Cover Image */}
@@ -762,15 +762,12 @@ export default async function IdeaPage({ params }: PageProps) {
               { label: 'CAC Payback', value: idea.unit_economics.payback_period,
                 tip: 'How long until a customer\'s payments cover what you spent to acquire them. Under 12 months is strong. Shorter payback = faster you can reinvest in growth.' },
             ].filter(r => r.value).map(row => (
-              <div key={row.label} className="rounded-xl border border-line dark:border-line-dark bg-surface dark:bg-surface-dark p-4">
+              <div key={row.label} className="relative rounded-xl border border-line dark:border-line-dark bg-surface dark:bg-surface-dark p-4">
                 <div className="flex items-center gap-1.5 mb-1">
                   <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-paper-dark">{row.label}</p>
-                  <div className="group relative">
-                    <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-line dark:border-line-dark text-[9px] font-bold text-ink-soft dark:text-paper-dark cursor-default select-none leading-none">i</span>
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-56 -translate-x-1/2 rounded-lg border border-line dark:border-line-dark bg-surface dark:bg-surface-dark px-3 py-2.5 text-xs text-ink-soft dark:text-paper-dark shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto">
-                      <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-surface dark:border-t-surface-dark" />
-                      {row.tip}
-                    </div>
+                  <button type="button" aria-label={`What ${row.label} means`} className="peer flex h-5 w-5 items-center justify-center rounded-full border border-line dark:border-line-dark text-[10px] font-bold text-ink-soft dark:text-paper-dark leading-none">i</button>
+                  <div role="tooltip" className="absolute bottom-full left-0 right-0 z-50 mb-2 hidden rounded-lg border border-line dark:border-line-dark bg-surface dark:bg-surface-dark px-3 py-2.5 text-xs text-ink-soft dark:text-paper-dark shadow-lg peer-hover:block peer-focus:block">
+                    {row.tip}
                   </div>
                 </div>
                 <p className="text-base font-bold tabular-nums text-ink dark:text-paper-dark">{row.value}</p>
@@ -844,7 +841,7 @@ export default async function IdeaPage({ params }: PageProps) {
             <>
               <DPIITLookup industry={idea.industry} ideaTitle={idea.title} />
               <MSMELookup industry={idea.industry} ideaTitle={idea.title} />
-              <StateIncentivesWidget industry={idea.industry} />
+              <StateIncentivesWidget />
             </>
           )}
         </section>

@@ -51,8 +51,5 @@
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.3"
-  },
-  "optionalDependencies": {
-    "canvas": "^3.2.3"
   }
 }

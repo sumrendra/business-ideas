@@ -57,6 +57,7 @@ async function solve2captcha(imgPath) {
 
 // ── Tesseract fallback ────────────────────────────────────────────────────────
 
+// Not in package.json (local-only, no Alpine build): npm install --no-save canvas
 import { createCanvas, loadImage } from 'canvas'
 
 let tesseractWorker = null

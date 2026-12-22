@@ -396,7 +396,7 @@ export default function HyperlocalMap() {
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${active ? 'bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-600/20 dark:text-brand-100 dark:border-brand-600/40' : 'border-line dark:border-line-dark text-ink-soft dark:text-paper-dark/60 hover:border-brand-600/40'}`}>
                     {active && <span aria-hidden>✓</span>}
-                    {t === 'all' ? 'All' : TIER_LABELS[t].split(' ')[0]}
+                    {t === 'all' ? 'All' : TIER_LABELS[t].split(' (')[0]}
                   </button>
                 )
               })}

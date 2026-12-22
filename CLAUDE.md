@@ -85,7 +85,7 @@ Schema changes (`sanity/schemas/*`): the Studio is part of this app, so deploy t
 ## Deployment (summary — details in `docs/DEPLOYMENT.md`)
 
 - Target: Cloud Run service `business-ideas`, region `asia-south1`, port 3000, 512Mi / 1 CPU, 0–10 instances, unauthenticated. Image repo: `asia-south1-docker.pkg.dev/<project>/business-ideas/nextjs`.
-- `Dockerfile`: 3-stage (deps `npm ci --omit=optional` → build with `NEXT_PUBLIC_*` args → standalone runner as non-root `nextjs`). `canvas` is optional and intentionally skipped (no Alpine prebuilds).
+- `Dockerfile`: 3-stage (deps `npm ci` → build with `NEXT_PUBLIC_*` args → standalone runner as non-root `nextjs`). Never add `--omit=optional`: it drops `sharp`, and every image is then served at full size. `canvas` (used only by `scripts/solve-captcha.mjs`) is deliberately not in `package.json`.
 - **Production pipeline: Cloud Build trigger on every push to `main`, running `cloudbuild.yaml`** (GCP project `business-ideas-495110`). It builds the image with `NEXT_PUBLIC_*` substitutions, pushes `:<sha>` and `:latest`, and runs `gcloud run deploy` (no secret flags → existing service secrets are preserved). Check status via the `google-cloud-build` check-run on the commit.
 - `.github/workflows/deploy.yml` is a **manual-only fallback**, not the pipeline (its GCP secrets were never configured). Don't mistake it for the deploy path.
 - Known: ~25 s cold start after idle (min instances 0). Details and fix in `docs/DEPLOYMENT.md` §7.
