@@ -48,7 +48,7 @@ export interface Idea {
   }
   competitors?: {
     _key: string; name: string; type?: string; city?: string
-    funding_raised?: string; revenue_signal?: string; differentiator?: string
+    differentiator?: string
     description?: string
   }[]
   google_trends_keyword?: string
@@ -62,11 +62,6 @@ export interface Idea {
     _key: string; name: string; authority?: string; cost?: string
     processing_time?: string; mandatory?: boolean; portal?: string
   }[]
-  case_study?: {
-    founder_name?: string; business_name?: string; city?: string; started_year?: string
-    revenue_6m?: string; revenue_12m?: string; team_size?: string
-    key_insight?: string; biggest_mistake?: string; source_url?: string
-  }
   kpis?: { _key: string; metric: string; target: string; timeframe: string; category: string }[]
   risks_detailed?: { _key: string; title: string; severity: 'High' | 'Medium' | 'Low'; impact: string; mitigation: string }[]
   execution_plan?: { month_1: string[]; month_2: string[]; month_3: string[] }
@@ -80,9 +75,7 @@ export interface ProofPoint {
   source: string
   url?: string
   headline: string
-  founder?: string
   key_stat?: string
-  quote?: string
 }
 
 export interface Post {
@@ -117,17 +110,17 @@ export const BUDGET_LABELS: Record<string, string> = {
 
 export const MARKET_SATURATION_LABELS: Record<string, string> = {
   concept:     'Concept Stage',
-  validated:   'Validated',
+  validated:   'Emerging Market',
   competitive: 'Competitive',
-  proven:      'Proven Market',
+  proven:      'Established Market',
 }
 
 export const STAGE_LABELS: Record<string, string> = {
   concept:     'Raw Concept',
-  validated:   'Validated',
+  validated:   'Emerging Market',
   competitive: 'Has Competitors',
   mvp_ready:   'MVP Possible',
-  proven:      'Proven Market',
+  proven:      'Established Market',
 }
 
 export const DIFFICULTY_LABELS: Record<string, string> = {
@@ -170,17 +163,17 @@ export const BUDGET_OPTIONS = [
 
 export const MARKET_SATURATION_OPTIONS = [
   { value: 'concept',     label: 'Concept Stage' },
-  { value: 'validated',   label: 'Validated' },
+  { value: 'validated',   label: 'Emerging Market' },
   { value: 'competitive', label: 'Competitive' },
-  { value: 'proven',      label: 'Proven Market' },
+  { value: 'proven',      label: 'Established Market' },
 ]
 
 export const STAGE_OPTIONS = [
   { value: 'concept',     label: 'Raw Concept' },
-  { value: 'validated',   label: 'Validated' },
+  { value: 'validated',   label: 'Emerging Market' },
   { value: 'competitive', label: 'Has Competitors' },
   { value: 'mvp_ready',   label: 'MVP Possible' },
-  { value: 'proven',      label: 'Proven Market' },
+  { value: 'proven',      label: 'Established Market' },
 ]
 
 export const DIFFICULTY_OPTIONS = [

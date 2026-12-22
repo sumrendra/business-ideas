@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Export Opportunity Finder — Discover India\'s Best Products to Export | businessideas.live',
   description:
-    'Find high-demand export products from India. Filter by margin, competition, and target markets. Get real data on HS codes, key buyers, and compliance requirements.',
+    'Find high-demand export products from India. Filter by margin, competition, and target markets. See HS codes, key buyers, and compliance requirements.',
   alternates: { canonical: 'https://businessideas.live/export-finder' },
   openGraph: {
     title: 'Export Opportunity Finder — India\'s Best Products to Export',

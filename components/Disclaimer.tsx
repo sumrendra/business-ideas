@@ -3,7 +3,7 @@ type Variant = 'idea' | 'finance' | 'blog'
 const COPY: Record<Variant, { title: string; body: string }> = {
   idea: {
     title: 'Disclaimer',
-    body: 'Setup costs, revenue ranges, unit economics and competitor data on this page are research-based estimates compiled from public sources and operator interviews. They are illustrative and should not be treated as guaranteed outcomes. Verify regulatory requirements, taxation and licensing with a qualified Chartered Accountant or legal advisor before starting a business.',
+    body: 'Setup costs, revenue ranges, unit economics and competitor data on this page are our estimates. They have not been checked against actual businesses and should not be treated as guaranteed outcomes. Verify regulatory requirements, taxation and licensing with a qualified Chartered Accountant or legal advisor before starting a business.',
   },
   finance: {
     title: 'Important — read before applying',

@@ -7,8 +7,6 @@ import IdeaCard from '@/components/IdeaCard'
 import BlogCard from '@/components/BlogCard'
 import HeroSearch from '@/components/HeroSearch'
 import TrendingSectors from '@/components/TrendingSectors'
-import SponsoredBanner from '@/components/SponsoredBanner'
-import PartnersStrip from '@/components/PartnersStrip'
 import FaqAccordion from '@/components/FaqAccordion'
 import type { Idea, Post } from '@/lib/sanity/types'
 import { Ld, faqSchema } from '@/lib/jsonld'
@@ -56,14 +54,14 @@ export default async function HomePage() {
         <div className="mx-auto max-w-5xl px-4 py-20 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark-raised px-3 py-1 text-xs font-medium text-ink-soft dark:text-slate-400">
             <span className="h-1.5 w-1.5 rounded-full bg-positive" />
-            Researched business ideas · updated weekly
+            Business ideas for India
           </div>
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-ink dark:text-slate-100 sm:text-5xl lg:text-6xl">
             Find your next <RotatingText />
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-soft dark:text-slate-400">
-            Real setup costs, unit economics, competitor data and funding routes —
-            curated for Indian entrepreneurs.
+            Estimated setup costs, margins, licences and funding routes for
+            Indian entrepreneurs.
           </p>
           <div className="mt-8">
             <HeroSearch className="max-w-xl mx-auto" />
@@ -126,33 +124,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* ── Sponsored ──────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 pb-8">
-        <SponsoredBanner
-          sponsor="SBI Bank"
-          text="Need capital to start? Get a collateral-free business loan up to ₹25L"
-          ctaLabel="Apply Now"
-          ctaHref="https://sbi.co.in"
-        />
-      </section>
-
-      {/* ── Partners ───────────────────────────────────────────────────────── */}
-      <section className="border-y border-line dark:border-line-dark bg-surface-sunk dark:bg-surface-dark">
-        <div className="mx-auto max-w-7xl px-4 py-4">
-          <PartnersStrip />
-        </div>
-      </section>
-
-      {/* ── Newsletter strip ───────────────────────────────────────────────── */}
-      <section className="bg-indigo-50 dark:bg-indigo-950/40 border-b border-line dark:border-indigo-900/40">
-        <div className="mx-auto max-w-7xl px-4 py-4 text-center text-sm text-ink-soft dark:text-slate-300">
-          Get <span className="tabular-nums">3</span> new business ideas every week —{' '}
-          <Link href="/subscribe" className="font-semibold text-brand-600 dark:text-indigo-400 hover:underline">
-            Subscribe free
-          </Link>
-        </div>
-      </section>
 
       {/* ── Blog ───────────────────────────────────────────────────────────── */}
       {recentPosts.length > 0 && (

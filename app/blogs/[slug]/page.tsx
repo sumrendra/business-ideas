@@ -5,7 +5,6 @@ import { client } from '@/lib/sanity/client'
 import { IDEAS_QUERY } from '@/lib/sanity/queries'
 import type { Idea } from '@/lib/sanity/types'
 import IdeaCard from '@/components/IdeaCard'
-import SponsoredBanner from '@/components/SponsoredBanner'
 import { LANDING_PAGES, ALL_SLUGS } from './config'
 
 const BASE = 'https://businessideas.live'
@@ -137,19 +136,9 @@ export default async function BlogLandingPage({ params }: PageProps) {
               Showing <span className="font-semibold text-slate-800">{ideas.length}</span> curated ideas
             </p>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {ideas.map((idea, i) => (
+              {ideas.map((idea) => (
                 <div key={idea._id}>
                   <IdeaCard idea={idea} />
-                  {(i + 1) % 6 === 0 && i < ideas.length - 1 && (
-                    <div className="col-span-full mt-2">
-                      <SponsoredBanner
-                        sponsor="SBI Bank"
-                        text="Need capital to start? Get a collateral-free business loan up to ₹25L"
-                        ctaLabel="Apply Now"
-                        ctaHref="https://sbi.co.in"
-                      />
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

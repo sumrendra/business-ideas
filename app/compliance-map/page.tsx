@@ -95,7 +95,7 @@ export default function ComplianceMapPage() {
         <h1 className="mt-2 text-3xl sm:text-4xl font-bold text-ink dark:text-slate-100">License & Compliance Map</h1>
         <p className="mt-2 max-w-2xl text-ink-soft dark:text-slate-400">
           Every license you need, what it costs, and how long it takes — for 9 common Indian business types.
-          Data verified against official portals (MCA, FSSAI, CDSCO, PCPCB) as of 2024.
+          Indicative figures compiled in 2024. Confirm on the official portal (MCA, FSSAI, CDSCO, CPCB).
         </p>
       </header>
 
@@ -198,7 +198,7 @@ export default function ComplianceMapPage() {
       </div>
 
       <p className="mt-10 text-center text-xs text-caution">
-        Fees and timelines verified as of 2024. State-level variations apply — confirm exact fees at your state portal before applying. This is guidance, not legal advice.
+        Fees and timelines were compiled in 2024 and vary by state. Confirm exact fees on your state portal before applying. This is guidance, not legal advice.
       </p>
     </div>
   )

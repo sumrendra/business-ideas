@@ -72,7 +72,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
   'ecommerce': {
     title: 'E-commerce Business Ideas in India 2026 | BusinessIdeas.live',
     h1: 'E-commerce Business Ideas in India (2026)',
-    description: 'Explore validated e-commerce business ideas for India — from niche D2C brands to marketplace selling, with real margins, setup costs, and launch steps.',
+    description: 'Explore e-commerce business ideas for India, from niche D2C brands to marketplace selling, with estimated margins, setup costs and launch steps.',
     intro: 'India\'s e-commerce market is projected to reach $300 billion by 2030, driven by 800 million internet users and growing tier-2 and tier-3 city adoption. From selling on Meesho and Amazon to building your own D2C brand, the opportunity is massive.',
     industry: 'E-commerce',
     faqs: [
@@ -163,8 +163,8 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
   'under-1-lakh': {
     title: 'Business Ideas Under 1 Lakh in India 2026 | BusinessIdeas.live',
     h1: 'Business Ideas Under ₹1 Lakh in India (2026)',
-    description: 'Start a business in India with under ₹1 lakh. Discover low investment business ideas with high returns — vetted with real setup costs and earning potential.',
-    intro: 'You don\'t need a large budget to start a successful business in India. These ideas have been validated with real setup costs under ₹1 lakh (₹100,000) and can generate sustainable income within 3–6 months of starting.',
+    description: 'Start a business in India with under ₹1 lakh. Compare low investment business ideas with estimated setup costs and earning potential.',
+    intro: 'You don\'t need a large budget to start a successful business in India. These ideas have an estimated setup cost under ₹1 lakh. Use the figures as a starting point and check local prices before you commit.',
     budget: 'under_1l',
     faqs: [
       { q: 'Which business can I start in India with ₹50,000 or less?', a: 'Service businesses like home cleaning, tiffin service, tutoring, freelance content writing, and social media management can all be started for under ₹50,000. These require skills and time more than capital.' },
@@ -176,7 +176,7 @@ const SEO_CATEGORIES: Record<string, CategoryConfig> = {
   'low-investment': {
     title: 'Low Investment Business Ideas India 2026 (₹1L–₹10L) | BusinessIdeas.live',
     h1: 'Low Investment Business Ideas in India ₹1L–₹10L (2026)',
-    description: 'Discover business ideas in India requiring ₹1 lakh to ₹10 lakh. Validated with real financials, break-even timelines, and growth roadmaps.',
+    description: 'Discover business ideas in India requiring ₹1 lakh to ₹10 lakh. See estimated costs, break-even timelines and first steps.',
     intro: 'The ₹1L–₹10L investment bracket is the sweet spot for first-time Indian entrepreneurs — enough capital to build a real operation, but small enough to validate before committing more. These businesses can achieve break-even in 3–8 months.',
     budget: '1l_10l',
     faqs: [
@@ -450,9 +450,8 @@ export default async function IdeaPage({ params }: PageProps) {
     { id: 'search-demand', text: 'Search Demand Trend', level: 2 },
     idea.competitors?.length && { id: 'competitors', text: 'Indian Competitors', level: 2 },
     idea.regulatory_table?.length && { id: 'regulatory', text: 'Licenses & Regulations', level: 2 },
-    idea.case_study?.founder_name && { id: 'founder-story', text: 'Real Founder Story', level: 2 },
     ((idea.pros?.length ?? 0) > 0 || (idea.cons?.length ?? 0) > 0) && { id: 'pros-cons', text: 'Pros & Cons', level: 2 },
-    idea.proof_points?.length && { id: 'proof', text: 'Real-World Proof', level: 2 },
+    idea.proof_points?.length && { id: 'proof', text: 'Further Reading', level: 2 },
   ].filter(Boolean) as TocHeading[]
 
   // ── HowTo schema (only when we have an actionable first step + steps) ─────
@@ -652,6 +651,7 @@ export default async function IdeaPage({ params }: PageProps) {
               />
             )}
           </div>
+          <p className="mt-2 text-xs text-caution">Our estimates, not measured results. Actual figures vary by city, scale and supplier.</p>
         </section>
       )}
 
@@ -705,9 +705,9 @@ export default async function IdeaPage({ params }: PageProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-white/70 mb-1">Free Download</p>
-            <h3 className="text-xl font-bold">Get the Full Launch Kit for this Idea</h3>
+            <h3 className="text-xl font-bold">Download this idea as a PDF</h3>
             <p className="mt-1 text-sm text-white/80">
-              Detailed financial model · Supplier &amp; vendor contacts · <span className="tabular-nums">90</span>-day checklist · City-wise demand data
+              Cost and revenue estimates · Metrics to track · Risks · <span className="tabular-nums">90</span>-day plan
             </p>
           </div>
           <DownloadReportButton idea={idea} />
@@ -746,7 +746,7 @@ export default async function IdeaPage({ params }: PageProps) {
       {idea.unit_economics && Object.values(idea.unit_economics).some(Boolean) && (
         <section className="mb-10">
           <h2 id="unit-economics" className="mb-1 text-xl font-bold text-ink dark:text-paper-dark scroll-mt-24">Unit Economics</h2>
-          <p className="mb-4 text-sm text-ink-soft dark:text-paper-dark">Real benchmarks from Indian operators in this space</p>
+          <p className="mb-4 text-sm text-ink-soft dark:text-paper-dark">Our estimates, not measured figures. Check them against local quotes before you commit.</p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
               { label: 'Customer Acq. Cost', value: idea.unit_economics.cac,
@@ -802,7 +802,7 @@ export default async function IdeaPage({ params }: PageProps) {
       {((idea.competitors && idea.competitors.length > 0) || idea.industry) && (
         <section className="mb-10">
           <h2 id="competitors" className="mb-1 text-xl font-bold text-ink dark:text-paper-dark scroll-mt-24">Indian Competitors &amp; Players</h2>
-          <p className="mb-4 text-sm text-ink-soft dark:text-paper-dark">Know your competition before you start</p>
+          <p className="mb-4 text-sm text-ink-soft dark:text-paper-dark">Companies to look up before you start. Check their current status yourself.</p>
 
           {idea.competitors && idea.competitors.length > 0 && (
             <>
@@ -813,8 +813,7 @@ export default async function IdeaPage({ params }: PageProps) {
                     <tr>
                       <th className="px-4 py-3 text-left">Company</th>
                       <th className="px-4 py-3 text-left hidden sm:table-cell">City</th>
-                      <th className="px-4 py-3 text-right hidden md:table-cell">Funding</th>
-                      <th className="px-4 py-3 text-left">Scale / Revenue Signal</th>
+                      <th className="px-4 py-3 text-left">What they do</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line dark:divide-line-dark">
@@ -827,10 +826,9 @@ export default async function IdeaPage({ params }: PageProps) {
                           )}
                         </td>
                         <td className="px-4 py-3 text-ink-soft dark:text-paper-dark hidden sm:table-cell">{c.city || '—'}</td>
-                        <td className="px-4 py-3 text-ink-soft dark:text-paper-dark tabular-nums text-right hidden md:table-cell">{c.funding_raised || '—'}</td>
                         <td className="px-4 py-3">
-                          <p className="text-ink-soft dark:text-paper-dark">{c.revenue_signal || c.description || '—'}</p>
-                          {c.differentiator && (
+                          <p className="text-ink-soft dark:text-paper-dark">{c.description || c.differentiator || '—'}</p>
+                          {c.description && c.differentiator && (
                             <p className="text-xs text-ink-soft dark:text-paper-dark mt-0.5">{c.differentiator}</p>
                           )}
                         </td>
@@ -889,68 +887,6 @@ export default async function IdeaPage({ params }: PageProps) {
         </section>
       )}
 
-      {/* ── Case Study ─────────────────────────────────────────────────────────── */}
-      {idea.case_study?.founder_name && (
-        <section className="mb-10">
-          <h2 id="founder-story" className="mb-4 text-xl font-bold text-ink dark:text-paper-dark scroll-mt-24">Real Founder Story</h2>
-          <div className="rounded-2xl border border-brand-600/20 bg-brand-600/[0.06] dark:bg-brand-600/10 p-6">
-            <div className="mb-4 flex flex-wrap items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white">
-                {idea.case_study.founder_name.charAt(0)}
-              </div>
-              <div>
-                <p className="font-bold text-ink dark:text-paper-dark text-base">{idea.case_study.founder_name}</p>
-                <p className="text-sm text-ink-soft dark:text-paper-dark">
-                  {[idea.case_study.business_name, idea.case_study.city, idea.case_study.started_year]
-                    .filter(Boolean).join(' · ')}
-                </p>
-              </div>
-              {(idea.case_study.revenue_6m || idea.case_study.revenue_12m) && (
-                <div className="ml-auto flex gap-4">
-                  {idea.case_study.revenue_6m && (
-                    <div className="text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-paper-dark">Month <span className="tabular-nums">6</span></p>
-                      <p className="text-base font-bold tabular-nums text-positive">{idea.case_study.revenue_6m}</p>
-                    </div>
-                  )}
-                  {idea.case_study.revenue_12m && (
-                    <div className="text-right">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft dark:text-paper-dark">Month <span className="tabular-nums">12</span></p>
-                      <p className="text-base font-bold tabular-nums text-positive">{idea.case_study.revenue_12m}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {idea.case_study.team_size && (
-              <p className="mb-4 text-xs text-ink-soft dark:text-paper-dark">Team size: <span className="tabular-nums">{idea.case_study.team_size}</span></p>
-            )}
-
-            {idea.case_study.key_insight && (
-              <div className="mb-4 rounded-xl border border-line dark:border-line-dark bg-surface dark:bg-surface-dark p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-brand-700 dark:text-brand-600 mb-1">What Worked</p>
-                <p className="text-sm text-ink-soft dark:text-paper-dark leading-relaxed">{idea.case_study.key_insight}</p>
-              </div>
-            )}
-
-            {idea.case_study.biggest_mistake && (
-              <div className="rounded-xl border border-line dark:border-line-dark bg-surface dark:bg-surface-dark p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-caution mb-1">Biggest Mistake</p>
-                <p className="text-sm text-ink-soft dark:text-paper-dark leading-relaxed">{idea.case_study.biggest_mistake}</p>
-              </div>
-            )}
-
-            {idea.case_study.source_url && (
-              <a href={idea.case_study.source_url} target="_blank" rel="noopener noreferrer"
-                className="mt-4 inline-block text-xs font-medium text-brand-600 hover:underline">
-                Read full story ↗
-              </a>
-            )}
-          </div>
-        </section>
-      )}
-
       {/* Licenses Required */}
       {idea.licenses_required && idea.licenses_required.length > 0 && (
         <section className="mb-10">
@@ -1004,7 +940,7 @@ export default async function IdeaPage({ params }: PageProps) {
       {/* Proof Points */}
       {idea.proof_points && idea.proof_points.length > 0 && (
         <section className="mt-10 border-t border-line dark:border-line-dark pt-8">
-          <h2 id="proof" className="mb-6 text-xl font-bold text-ink dark:text-paper-dark scroll-mt-24">Real-World Proof</h2>
+          <h2 id="proof" className="mb-6 text-xl font-bold text-ink dark:text-paper-dark scroll-mt-24">Further Reading</h2>
           <div className="space-y-4">
             {idea.proof_points.map((pp) => (
               <div
@@ -1028,7 +964,6 @@ export default async function IdeaPage({ params }: PageProps) {
                     {pp.type}
                   </span>
                   <span className="text-xs font-semibold text-ink-soft dark:text-paper-dark">{pp.source}</span>
-                  {pp.founder && <span className="text-xs text-ink-soft dark:text-paper-dark">· {pp.founder}</span>}
                 </div>
                 {pp.url ? (
                   <a href={pp.url} target="_blank" rel="noopener noreferrer"
@@ -1040,11 +975,6 @@ export default async function IdeaPage({ params }: PageProps) {
                 )}
                 {pp.key_stat && (
                   <p className="mt-2 text-sm font-medium text-ink-soft dark:text-paper-dark">— {pp.key_stat}</p>
-                )}
-                {pp.quote && (
-                  <blockquote className="mt-2 border-l-2 border-line dark:border-line-dark pl-3 text-sm italic text-ink-soft dark:text-paper-dark">
-                    "{pp.quote}"
-                  </blockquote>
                 )}
               </div>
             ))}
@@ -1258,11 +1188,6 @@ function IdeaSources({ idea }: { idea: Idea }) {
     if (pp.source) sources.push({ label: pp.source, url: pp.url, description: pp.headline })
   })
 
-  // Case study source
-  if (idea.case_study?.source_url && idea.case_study?.founder_name) {
-    sources.push({ label: `Founder interview — ${idea.case_study.founder_name}`, url: idea.case_study.source_url })
-  }
-
   // Regulatory portals
   idea.regulatory_table?.forEach(reg => {
     if (reg.portal && reg.name) {
@@ -1277,9 +1202,6 @@ function IdeaSources({ idea }: { idea: Idea }) {
     { label: 'DPIIT Startup Recognition Database (Dec 2023)', description: 'Ministry of Commerce & Industry — DPIIT recognised startups' },
     { label: 'MCA21 Company Master Data — data.gov.in', description: 'Ministry of Corporate Affairs — registered MSME companies' },
   ]
-  if (idea.unit_economics?.context) {
-    platform.unshift({ label: 'Unit Economics', description: idea.unit_economics.context })
-  }
 
   const all = [...sources, ...platform]
   if (all.length === 0) return null

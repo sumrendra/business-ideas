@@ -5,7 +5,6 @@ import type { Idea } from '@/lib/sanity/types'
 import IdeaListCard from '@/components/IdeaListCard'
 import FilterSidebar from '@/components/FilterSidebar'
 import HeroSearch from '@/components/HeroSearch'
-import SponsoredBanner from '@/components/SponsoredBanner'
 import Pagination from '@/components/Pagination'
 import SortDropdown from '@/components/SortDropdown'
 
@@ -162,11 +161,11 @@ export default async function IdeasPage({ searchParams }: PageProps) {
           </p>
           <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-ink dark:text-paper-dark">Find the right business idea for you</h1>
           <p className="mt-2 text-sm text-ink-soft dark:text-paper-dark">
-            Filter by budget, sector, complexity &amp; market stage · Updated weekly for the Indian market
+            Filter by budget, sector, complexity and market stage
           </p>
           <div className="mt-4 flex gap-3">
             <HeroSearch placeholder="Search by keyword, sector or city..." className="max-w-md flex-1" />
-            <a href="/get-funded" className="btn-primary shrink-0 hidden sm:inline-flex">Enquire →</a>
+            <a href="/get-funded" className="btn-primary shrink-0 hidden sm:inline-flex">Funding options →</a>
           </div>
         </div>
       </section>
@@ -202,16 +201,6 @@ export default async function IdeasPage({ searchParams }: PageProps) {
                     return (
                       <div key={idea._id}>
                         <IdeaListCard idea={idea} rank={globalRank} />
-                        {(i + 1) % 5 === 0 && (
-                          <div className="mt-4">
-                            <SponsoredBanner
-                              sponsor="HDFC Bank"
-                              text="Get a collateral-free business loan up to ₹50L to launch your business"
-                              ctaLabel="Apply Now"
-                              ctaHref="https://hdfcbank.com"
-                            />
-                          </div>
-                        )}
                       </div>
                     )
                   })}

@@ -93,7 +93,7 @@ export default function FundingRadarPage() {
         <p className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-brand-600 dark:text-brand-600">Intelligence</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-paper-dark">Startup Funding Radar</h1>
         <p className="mt-2 max-w-2xl text-ink-soft dark:text-paper-dark">
-          <span className="tabular-nums">{FUNDING_DEALS.length}</span> real Indian startup deals FY2022–FY2024 — by sector, stage, and city. Data from Inc42, VCC Edge, and public disclosures.
+          <span className="tabular-nums">{FUNDING_DEALS.length}</span> Indian startup deals FY2022–FY2024 — by sector, stage, and city. Data from Inc42, VCC Edge, and public disclosures.
         </p>
       </header>
 

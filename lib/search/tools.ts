@@ -22,7 +22,7 @@ export const TOOLS_CATALOG: ToolSearchDoc[] = [
     slug: 'funding-radar',
     href: '/funding-radar',
     title: 'Startup Funding Radar',
-    description: '65+ real Indian startup deals FY22–24 — filter by sector, stage, and city.',
+    description: 'Indian startup deals FY22–24 — filter by sector, stage, and city.',
     keywords: ['startup', 'funding', 'deals', 'vc', 'investors', 'series a', 'seed', 'radar'],
   },
   {

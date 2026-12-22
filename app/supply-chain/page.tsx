@@ -260,7 +260,7 @@ export default function SupplyChainPage() {
           ☀️ Solar Panel Maintenance
         </h1>
         <p className="mt-2 max-w-2xl text-ink-soft dark:text-slate-400">
-          Full supply chain — from raw inputs to end customer. Click any node to explore suppliers, real costs, margins, common pitfalls, and the tools used at each stage.
+          Full supply chain — from raw inputs to end customer. Click any node to explore suppliers, estimated costs, margins, common pitfalls, and the tools used at each stage.
         </p>
       </header>
 
@@ -468,7 +468,7 @@ export default function SupplyChainPage() {
       </div>
 
       <p className="mt-6 text-center text-xs text-ink-soft dark:text-slate-600">
-        Data compiled from MNRE reports, NSDC solar sector skill gap studies, Mercom India, NISE, and interviews with solar O&M operators. Costs are indicative for FY2024.
+        Data compiled from MNRE reports, NSDC solar sector skill gap studies, Mercom India, and NISE. Costs are our estimates for FY2024.
       </p>
     </div>
   )
