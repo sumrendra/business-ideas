@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import IncentiveFinder, { type NormalizedIncentive } from '@/components/IncentiveFinder'
-import { INCENTIVES, ALL_STATES, TYPE_META } from '@/lib/incentives'
+import { INCENTIVES, ALL_STATES, INCENTIVES_CHECKED, TYPE_META } from '@/lib/incentives'
 import { Ld, breadcrumbSchema, faqSchema } from '@/lib/jsonld'
 import { getNeonPool } from '@/lib/neon'
 
@@ -9,13 +9,13 @@ const BASE = 'https://businessideas.live'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'State Business Incentives India — Capital Subsidy, GST Reimbursement & More | businessideas.live',
+  title: 'State Business Incentives India: Capital Subsidy, GST Refund and More | businessideas.live',
   description:
-    `Find state-wise business incentives across ${ALL_STATES.length} Indian states — capital subsidies, interest subvention, GST reimbursement, stamp duty waivers, and electricity concessions for MSMEs and startups.`,
+    `Find state-wise business incentives across ${ALL_STATES.length} Indian states: capital and interest subsidies, state GST refunds, stamp duty relief and power concessions for MSMEs.`,
   alternates: { canonical: `${BASE}/incentives` },
   openGraph: {
     title: 'State Business Incentives India | businessideas.live',
-    description: `${INCENTIVES.length} incentives across ${ALL_STATES.length} states — capital subsidy, GST reimbursement, stamp duty waiver, electricity concession for Indian businesses.`,
+    description: `${INCENTIVES.length} incentives across ${ALL_STATES.length} states: capital subsidy, state GST refund, stamp duty relief and power concessions for Indian businesses.`,
     url: `${BASE}/incentives`,
     siteName: 'businessideas.live',
     type: 'website',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@businessideaslive',
     title: 'State Business Incentives India | businessideas.live',
-    description: `${INCENTIVES.length} incentives across ${ALL_STATES.length} states for Indian MSMEs and startups.`,
+    description: `${INCENTIVES.length} incentives across ${ALL_STATES.length} states for Indian MSMEs.`,
   },
 }
 
@@ -34,10 +34,10 @@ const breadcrumb = breadcrumbSchema([
 ])
 
 const faq = faqSchema([
-  { q: 'Which Indian states offer the best business incentives?', a: 'Gujarat, Telangana, Karnataka, Tamil Nadu, and Maharashtra consistently offer the strongest MSME incentive packages — including capital subsidies up to 25%, GST reimbursements, and electricity concessions.' },
-  { q: 'What is a capital subsidy for new businesses?', a: 'A capital subsidy is a one-time grant from the state government covering a percentage (typically 10–25%) of your plant and machinery investment, reducing your upfront setup cost.' },
+  { q: 'Which Indian states offer the best business incentives?', a: 'It depends on your product, the size of your unit and the district. For a small manufacturing unit, Madhya Pradesh offers 40% of eligible plant, machinery and building cost, Gujarat offers 35% in Category A talukas, and Telangana offers 25% up to ₹30 lakh. Conditions and limits differ, so compare the full terms.' },
+  { q: 'What is a capital subsidy for new businesses?', a: 'A capital subsidy is money from the government that covers a share of your plant, machinery or other fixed cost. States usually pay it after you start production, often in instalments, so you still need the full amount at the start.' },
   { q: 'Who is eligible for PM Surya Ghar subsidy?', a: 'All residential households across India are eligible. The subsidy is ₹30,000/kW for first 2 kW and ₹18,000/kW for 2–3 kW, with a maximum of ₹78,000 per household.' },
-  { q: 'How do I apply for state MSME incentives?', a: 'Most states require you to register on the state Single Window Portal and submit your project report after obtaining a factory/MSME registration. Each incentive card links to the official application portal.' },
+  { q: 'How do I apply for state MSME incentives?', a: 'Most states take applications through their single window portal or the District Industries Centre. You usually need Udyam registration and a project report. Each entry links to the policy or to the department page.' },
 ])
 
 interface NeonIncentive {
@@ -96,6 +96,8 @@ function normalizeNeon(rows: NeonIncentive[]): NormalizedIncentive[] {
     sourceUrl: r.portal_url ?? '',
     amountPercent: r.amount_percent,
     source: 'live',
+    status: 'unconfirmed',
+    note: 'This entry comes from another data source. We have not checked it against an official document.',
   }))
 }
 
@@ -117,6 +119,8 @@ function normalizeCurated(): NormalizedIncentive[] {
     sourceUrl: i.sourceUrl,
     amountPercent: null,
     source: 'curated',
+    status: i.status,
+    note: i.note,
   }))
 }
 
@@ -127,6 +131,7 @@ export default async function IncentivesPage() {
     ...normalizeNeon(neonIncentives),
   ]
   const totalSchemes = all.length
+  const checkedCount = all.filter(i => i.status === 'checked').length
   const totalStates = new Set(all.map(i => i.state)).size
 
   return (
@@ -145,8 +150,12 @@ export default async function IncentivesPage() {
           </h1>
           <p className="mt-3 text-base text-ink-soft dark:text-paper-dark/70 sm:text-lg">
             <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalSchemes} schemes</span>{' '}
-            across <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalStates} states</span>{' '}
-            — capital subsidies, GST reimbursements, stamp duty waivers and electricity concessions, sourced from official state industrial policies.
+            across <span className="font-semibold tabular-nums text-ink dark:text-paper-dark">{totalStates} states</span>:{' '}
+            capital subsidies, state GST refunds, stamp duty relief and power concessions.
+          </p>
+          <p className="mt-3 text-sm text-ink-soft dark:text-paper-dark/70">
+            We confirmed <span className="tabular-nums">{checkedCount}</span> of them in official documents on {INCENTIVES_CHECKED}. They are marked &quot;Checked&quot;.
+            The others are marked &quot;Not confirmed&quot;: we could not read the official text, or could not tell if the policy is still open.
           </p>
         </header>
 
@@ -186,9 +195,8 @@ export default async function IncentivesPage() {
 
         {/* ── Disclaimer ───────────────────────────────────────────────── */}
         <p className="mt-10 text-xs text-ink-soft/70 dark:text-paper-dark/50">
-          Incentive details are based on publicly available policy documents and may change.
-          Verify eligibility and current terms with the respective State Industries Department or DIC before applying.
-          Zone- and district-specific rates may vary.
+          Policies change, and rates often depend on your district.
+          Before you count on the money, confirm the current terms with the state industries department or the District Industries Centre (DIC).
         </p>
       </div>
     </>
