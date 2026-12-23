@@ -3,6 +3,7 @@
 import { Command } from 'cmdk'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { useLayoutEffect, useRef } from 'react'
 import { highlightWords, type HighlightSegment } from '@/lib/search/highlight'
 import type { SearchHit } from '@/lib/search/rank'
 import type {
@@ -328,6 +329,9 @@ function DeepPostRow({
 
 export interface SearchResultsProps {
   query: string
+  /** Value of the highlighted row: the one Enter opens. */
+  highlighted: string
+  onHighlightAction: (value: string) => void
   onSelectAction: () => void
   recent: string[]
   onRecentSelectAction: (q: string) => void
@@ -344,8 +348,38 @@ const STARTER_SUGGESTIONS = [
   'SaaS',
 ]
 
+/**
+ * Keeps the top row highlighted, so Enter opens the best match.
+ *
+ * cmdk picks the first row when the text changes, but not when rows arrive later
+ * (the index or the backup search is still loading). Once the person moves the
+ * highlight with the arrow keys or mouse, it stays where they put it.
+ */
+function useTopRowHighlight(
+  query: string,
+  highlighted: string,
+  onHighlight: (value: string) => void,
+) {
+  const listRef = useRef<HTMLDivElement>(null)
+  const last = useRef<{ query: string; top: string } | null>(null)
+
+  // Runs after every render: the rows are only known once they are in the page.
+  useLayoutEffect(() => {
+    const top = listRef.current?.querySelector('[cmdk-item]')?.getAttribute('data-value')
+    if (!top) return
+    const moved = last.current?.query === query && highlighted !== last.current.top
+    if (moved) return
+    last.current = { query, top }
+    if (highlighted !== top) onHighlight(top)
+  })
+
+  return listRef
+}
+
 export function SearchResults({
   query,
+  highlighted,
+  onHighlightAction,
   onSelectAction,
   recent,
   onRecentSelectAction,
@@ -353,10 +387,11 @@ export function SearchResults({
   onSubmitFreeformAction,
 }: SearchResultsProps) {
   const sections: SearchSections = useSearch(query, true)
+  const listRef = useTopRowHighlight(query, highlighted, onHighlightAction)
 
   if (sections.isEmpty) {
     return (
-      <div className="space-y-4 py-2">
+      <div ref={listRef} className="space-y-4 py-2">
         {recent.length > 0 && (
           <Command.Group
             heading={
@@ -468,8 +503,39 @@ export function SearchResults({
     </Command.Group>
   )
 
+  const searchAll = (
+    <Command.Item
+      value={`search-all:${query}`}
+      onSelect={() => onSubmitFreeformAction(query)}
+      className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-slate-200 px-3 py-2.5 cursor-pointer data-[selected=true]:bg-slate-100 dark:border-slate-700 dark:data-[selected=true]:bg-slate-800/80 transition-colors"
+    >
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/40">
+        <svg
+          className="h-4 w-4 text-indigo-600 dark:text-indigo-300"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          Search all ideas for &ldquo;{query}&rdquo;
+        </p>
+        <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+          Run a full search on the ideas page
+        </p>
+      </div>
+    </Command.Item>
+  )
+
   return (
-    <div className="space-y-1 py-2">
+    <div ref={listRef} className="space-y-1 py-2">
       {sections.postsFirst ? [blogPosts, ideas] : [ideas, blogPosts]}
 
       {sections.tools.length > 0 && (
@@ -528,6 +594,9 @@ export function SearchResults({
             </>
           )}
 
+          {/* Above the popular ideas, which are not matches: Enter must not open one. */}
+          {searchAll}
+
           {sections.fallbackIdeas.length > 0 && (
             <Command.Group heading="Or browse popular">
               {sections.fallbackIdeas.map((idea) => (
@@ -557,34 +626,7 @@ export function SearchResults({
         </>
       )}
 
-      <Command.Item
-        value={`search-all:${query}`}
-        onSelect={() => onSubmitFreeformAction(query)}
-        className="mt-2 flex items-center gap-3 rounded-xl border border-dashed border-slate-200 px-3 py-2.5 cursor-pointer data-[selected=true]:bg-slate-100 dark:border-slate-700 dark:data-[selected=true]:bg-slate-800/80 transition-colors"
-      >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/40">
-          <svg
-            className="h-4 w-4 text-indigo-600 dark:text-indigo-300"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Search all ideas for &ldquo;{query}&rdquo;
-          </p>
-          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-            Run a full search on the ideas page
-          </p>
-        </div>
-      </Command.Item>
+      {hasHits && searchAll}
     </div>
   )
 }
