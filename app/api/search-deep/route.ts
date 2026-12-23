@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { client } from '@/lib/sanity/client'
 import { SEARCH_DEEP_QUERY } from '@/lib/sanity/queries'
+import { searchTerms } from '@/lib/search/rank'
 import { REPLACED_POST_SLUGS } from '@/lib/guides'
 
 export const revalidate = 60
@@ -34,11 +35,13 @@ export async function GET(request: NextRequest) {
     })
   }
 
-  const groqQuery = `*${q.replace(/[*"]/g, '')}*`
+  // Every word must match, at the start of a word.
+  const terms = searchTerms(q).slice(0, 8).map((w) => `${w}*`)
+  if (terms.length === 0) return NextResponse.json({ ideas: [], posts: [] })
 
   const result = await client.fetch<DeepResult>(
     SEARCH_DEEP_QUERY,
-    { q: groqQuery },
+    { q: terms },
     { next: { tags: ['search-deep'], revalidate: 60 } }
   )
 

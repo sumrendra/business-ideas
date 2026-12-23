@@ -5,9 +5,10 @@ import {
   SEARCH_POSTS_INDEX_QUERY,
 } from '@/lib/sanity/queries'
 import { GUIDES, REPLACED_POST_SLUGS } from '@/lib/guides'
+import { SEO_CATEGORIES } from '@/lib/categories'
 import { TOOLS_CATALOG } from '@/lib/search/tools'
 import { FILTERS_CATALOG } from '@/lib/search/filters'
-import type { IdeaSearchDoc, PostSearchDoc, SearchIndex } from '@/lib/search/types'
+import type { FilterSearchDoc, IdeaSearchDoc, PostSearchDoc, SearchIndex } from '@/lib/search/types'
 
 export const revalidate = 3600
 
@@ -70,16 +71,21 @@ export async function GET() {
     cover: p.cover ?? null,
   })))
 
+  const categories = Object.entries(SEO_CATEGORIES).map<FilterSearchDoc>(([slug, c]) => {
+    const title = c.h1.replace(/ \(.*?2026\)$/, '')
+    return { kind: 'filter', filterKind: 'category', slug: `category-${slug}`, value: slug, label: title, title, href: `/business-ideas/${slug}` }
+  })
+
   const body: SearchIndex = {
     ideas,
     posts,
     tools: TOOLS_CATALOG,
-    filters: FILTERS_CATALOG,
+    filters: [...categories, ...FILTERS_CATALOG],
   }
 
   return NextResponse.json(body, {
     headers: {
-      'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+      'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
     },
   })
 }

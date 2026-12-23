@@ -15,7 +15,7 @@ export const TOOLS_CATALOG: ToolSearchDoc[] = [
     href: '/get-funded',
     title: 'Scheme Finder',
     description: 'Match yourself to government schemes based on budget, sector and category.',
-    keywords: ['scheme', 'government', 'finder', 'subsidy', 'grant', 'pmegp', 'startup india'],
+    keywords: ['scheme', 'government', 'finder', 'subsidy', 'grant', 'loan', 'mudra', 'pmegp', 'startup india'],
   },
   {
     kind: 'tool',
