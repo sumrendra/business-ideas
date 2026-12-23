@@ -40,11 +40,11 @@ export default function DownloadReportButton({ idea }: { idea: Idea }) {
         type="button"
         onClick={download}
         disabled={status === 'working'}
-        className="w-full rounded-full bg-white px-6 py-3 text-center text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50 disabled:cursor-wait sm:w-auto"
+        className="btn-outline min-h-[44px] disabled:cursor-wait"
       >
-        {status === 'working' ? 'Preparing PDF…' : 'Download Report ↓'}
+        {status === 'working' ? 'Preparing PDF…' : 'Download as PDF'}
       </button>
-      <p role="status" className={status === 'failed' ? 'mt-2 text-sm text-white' : 'sr-only'}>
+      <p role="status" className={status === 'failed' ? 'mt-2 text-sm text-alert dark:text-red-400' : 'sr-only'}>
         {status === 'failed' && 'The PDF could not be made. Check your connection and try again.'}
       </p>
     </div>

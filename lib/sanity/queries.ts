@@ -89,6 +89,15 @@ export const IDEA_BY_SLUG_QUERY = groq`
     google_trends_keyword,
     trend_data,
     regulatory_table,
+    cost_breakup[]{ _key, item, detail, low, high, source_name, source_url },
+    calculator,
+    monthly_profit_range,
+    space_needed,
+    people_needed,
+    not_for,
+    sources[]{ _key, name, url },
+    checked_by,
+    checked_on,
     seo_title,
     seo_description
   }

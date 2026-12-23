@@ -39,12 +39,13 @@ export interface Idea {
   financing_options?: string
   pros?: string[]
   cons?: string[]
-  problem?: unknown[]
-  solution?: unknown[]
+  problem?: unknown[] | string
+  solution?: unknown[] | string
   proof_points?: ProofPoint[]
+  /** Older ideas store some of these as plain numbers. */
   unit_economics?: {
-    cac?: string; ltv?: string; ltv_cac_ratio?: string
-    avg_order_value?: string; churn_rate?: string; payback_period?: string; context?: string
+    cac?: string | number; ltv?: string | number; ltv_cac_ratio?: string | number
+    avg_order_value?: string | number; churn_rate?: string | number; payback_period?: string | number; context?: string
   }
   competitors?: {
     _key: string; name: string; type?: string; city?: string
@@ -65,8 +66,31 @@ export interface Idea {
   kpis?: { _key: string; metric: string; target: string; timeframe: string; category: string }[]
   risks_detailed?: { _key: string; title: string; severity: 'High' | 'Medium' | 'Low'; impact: string; mitigation: string }[]
   execution_plan?: { month_1: string[]; month_2: string[]; month_3: string[] }
+  cost_breakup?: CostLine[]
+  calculator?: {
+    unit?: string; price?: number; units_per_month?: number; unit_cost?: number
+    rent?: number; bills?: number
+  }
+  monthly_profit_range?: string
+  space_needed?: string
+  people_needed?: string
+  not_for?: string[]
+  sources?: { _key: string; name: string; url: string }[]
+  checked_by?: string
+  checked_on?: string
   seo_title?: string
   seo_description?: string
+}
+
+export interface CostLine {
+  _key: string
+  item: string
+  detail?: string
+  low: number
+  high: number
+  source_name?: string
+  /** Without a link the line is shown as our estimate. */
+  source_url?: string
 }
 
 export interface ProofPoint {

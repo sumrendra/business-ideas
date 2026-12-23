@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { AUTHORS } from '../../lib/site'
 
 export default defineType({
   name: 'businessIdea',
@@ -511,6 +512,65 @@ export default defineType({
         defineField({ name: 'month_3', title: 'Month 3 — Scale', type: 'array', of: [{ type: 'string' }] }),
       ],
     }),
+
+    // ── Researched figures (new idea page) ──────────────────────────────────
+    defineField({
+      name: 'cost_breakup',
+      title: 'Cost Breakup',
+      description: 'One row per cost. A row without a source link is shown to readers as "our estimate".',
+      type: 'array',
+      of: [{
+        type: 'object',
+        fields: [
+          defineField({ name: 'item', title: 'Item', type: 'string', validation: (Rule) => Rule.required() }),
+          defineField({ name: 'detail', title: 'Detail (size, quantity, what is included)', type: 'string' }),
+          defineField({ name: 'low', title: 'Lowest cost (₹)', type: 'number', validation: (Rule) => Rule.required().min(0) }),
+          defineField({
+            name: 'high', title: 'Highest cost (₹)', type: 'number',
+            validation: (Rule) => Rule.required().min(0).custom((high, context) => {
+              const low = (context.parent as { low?: number } | undefined)?.low
+              return high === undefined || low === undefined || high >= low || 'Must not be lower than the lowest cost'
+            }),
+          }),
+          defineField({ name: 'source_name', title: 'Source name', type: 'string' }),
+          defineField({ name: 'source_url', title: 'Source link', type: 'url' }),
+        ],
+        preview: { select: { title: 'item', subtitle: 'source_name' } },
+      }],
+    }),
+    defineField({
+      name: 'calculator',
+      title: 'Calculator Starting Figures',
+      description: 'Lets readers change price and quantity. Fill in the first four, or leave the whole group empty.',
+      type: 'object',
+      fields: [
+        defineField({ name: 'unit', title: 'What one sale is, in singular (kg, plate, packet)', type: 'string' }),
+        defineField({ name: 'price', title: 'Selling price of one (₹)', type: 'number', validation: (Rule) => Rule.min(0) }),
+        defineField({ name: 'units_per_month', title: 'Number sold in a month', type: 'number', validation: (Rule) => Rule.min(0) }),
+        defineField({ name: 'unit_cost', title: 'Material and direct cost of one (₹)', type: 'number', validation: (Rule) => Rule.min(0) }),
+        defineField({ name: 'rent', title: 'Monthly rent (₹)', type: 'number', validation: (Rule) => Rule.min(0) }),
+        defineField({ name: 'bills', title: 'Monthly salaries, power and other bills (₹)', type: 'number', validation: (Rule) => Rule.min(0) }),
+      ],
+    }),
+    defineField({ name: 'monthly_profit_range', title: 'Monthly Profit Range', description: 'e.g. "₹20,000–₹45,000"', type: 'string' }),
+    defineField({ name: 'space_needed', title: 'Space Needed', description: 'e.g. "300 to 500 sq ft"', type: 'string' }),
+    defineField({ name: 'people_needed', title: 'People Needed', description: 'e.g. "You and 2 helpers"', type: 'string' }),
+    defineField({ name: 'not_for', title: 'Who Should Not Start This', type: 'array', of: [{ type: 'string' }] }),
+    defineField({
+      name: 'sources',
+      title: 'Other Sources',
+      description: 'Pages used for this idea, apart from the ones linked in the cost breakup.',
+      type: 'array',
+      of: [{
+        type: 'object',
+        fields: [
+          defineField({ name: 'name', title: 'Name', type: 'string', validation: (Rule) => Rule.required() }),
+          defineField({ name: 'url', title: 'Link', type: 'url', validation: (Rule) => Rule.required() }),
+        ],
+      }],
+    }),
+    defineField({ name: 'checked_by', title: 'Checked By', type: 'string', options: { list: [...AUTHORS] } }),
+    defineField({ name: 'checked_on', title: 'Checked On', type: 'date' }),
 
     defineField({
       name: 'featured',
