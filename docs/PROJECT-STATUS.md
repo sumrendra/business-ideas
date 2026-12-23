@@ -79,6 +79,7 @@ Expected on the service: `SANITY_API_TOKEN`, `SANITY_WEBHOOK_SECRET`, `SANITY_WR
 |---|---|
 | Content (ideas, posts, startups, founders, feedback) | Sanity (project id in `.env.local` / GitHub secrets) |
 | Static datasets (curated incentives, funding, compliance, trends snapshot) | `lib/` files |
+| State incentives check | `lib/incentives.ts`: every entry checked 23 December 2026 (61 confirmed, 19 marked not confirmed, 19 states). Sources, open questions and removals are in the comment at the top. Recheck Bihar after 31 December 2026, when its package closes. Rows from Neon are not checked and show "Not confirmed" |
 | Tender + DB-sourced incentive data | Neon Postgres (outside GCP) |
 | Code, docs, CI | GitHub `sumrendra/business-ideas` (public) |
 | Build + deploy | Cloud Build trigger → Artifact Registry → Cloud Run (`asia-south1`) |

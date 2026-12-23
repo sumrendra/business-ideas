@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  TYPE_META, SIZE_META,
+  TYPE_META, SIZE_META, INCENTIVES_CHECKED,
   type IncentiveType, type EnterpriseSizeKey, type SectorKey,
 } from '@/lib/incentives'
 
@@ -27,6 +27,9 @@ export interface NormalizedIncentive {
   sourceUrl: string
   amountPercent: number | null
   source: 'curated' | 'live'
+  /** 'checked' = confirmed in an official document on INCENTIVES_CHECKED */
+  status: 'checked' | 'unconfirmed'
+  note?: string
 }
 
 // ─── Geography ───────────────────────────────────────────────────────────────
@@ -505,6 +508,21 @@ function SortPopover({
 
 type SortKey = 'state' | 'amount' | 'type'
 
+// ─── Checked / not confirmed label ───────────────────────────────────────────
+
+function StatusBadge({ status }: { status: NormalizedIncentive['status'] }) {
+  const checked = status === 'checked'
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
+      checked
+        ? 'bg-positive/10 text-emerald-800 ring-positive/20 dark:bg-positive/15 dark:text-emerald-400 dark:ring-positive/25'
+        : 'bg-caution/10 text-amber-800 ring-caution/20 dark:bg-caution/15 dark:text-amber-400 dark:ring-caution/25'
+    }`}>
+      {checked ? 'Checked' : 'Not confirmed'}
+    </span>
+  )
+}
+
 // ─── Result row (list-style) ─────────────────────────────────────────────────
 
 function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
@@ -524,15 +542,10 @@ function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
         {/* Main column */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="truncate text-sm font-semibold text-ink dark:text-paper-dark">
+            <p className="sm:truncate text-sm font-semibold text-ink dark:text-paper-dark">
               {inc.name}
             </p>
-            {inc.source === 'live' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-positive/10 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-positive ring-1 ring-inset ring-positive/20 dark:bg-positive/15 dark:ring-positive/25">
-                <span aria-hidden className="h-1 w-1 rounded-full bg-positive" />
-                Live
-              </span>
-            )}
+            <StatusBadge status={inc.status} />
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-soft dark:text-paper-dark/60">
             <span className="truncate">{inc.state}</span>
@@ -574,7 +587,7 @@ function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
               rel="noopener noreferrer"
               className="hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:text-brand-500 dark:hover:bg-brand-600/15 sm:inline-flex"
             >
-              Apply
+              Source
               <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M7 17L17 7M9 7h8v8" />
               </svg>
@@ -596,7 +609,7 @@ function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
             rel="noopener noreferrer"
             className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-brand-600 dark:text-brand-500"
           >
-            Apply
+            Source
             <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 17L17 7M9 7h8v8" />
             </svg>
@@ -607,6 +620,10 @@ function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
       {/* Expanded detail */}
       {open && (
         <div className="grid gap-3 border-t border-line bg-surface-sunk/60 px-4 py-3 text-xs dark:border-line-dark dark:bg-surface-dark/50 sm:grid-cols-3">
+          <div className="hidden md:col-span-3 md:block">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft/70 dark:text-paper-dark/50">Benefit</p>
+            <p className="mt-0.5 text-ink-soft dark:text-paper-dark/70">{inc.amount}</p>
+          </div>
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft/70 dark:text-paper-dark/50">Who qualifies</p>
             <p className="mt-0.5 text-ink-soft dark:text-paper-dark/70">{inc.eligibility}</p>
@@ -632,6 +649,12 @@ function IncentiveRow({ inc }: { inc: NormalizedIncentive }) {
           <div className="sm:col-span-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft/70 dark:text-paper-dark/50">Policy</p>
             <p className="mt-0.5 italic text-ink-soft dark:text-paper-dark/60">{inc.policyName}</p>
+          </div>
+          <div className="sm:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft/70 dark:text-paper-dark/50">
+              {inc.status === 'checked' ? `Checked ${INCENTIVES_CHECKED}` : 'Not confirmed'}
+            </p>
+            {inc.note && <p className="mt-0.5 text-ink-soft dark:text-paper-dark/70">{inc.note}</p>}
           </div>
         </div>
       )}
@@ -946,6 +969,7 @@ export default function IncentiveFinder({
                 <p className="line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
                   {inc.amount}
                 </p>
+                <div><StatusBadge status={inc.status} /></div>
               </a>
             ))}
           </div>
