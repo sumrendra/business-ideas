@@ -515,8 +515,8 @@ function StatusBadge({ status }: { status: NormalizedIncentive['status'] }) {
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
       checked
-        ? 'bg-positive/10 text-positive ring-positive/20 dark:bg-positive/15 dark:text-emerald-400 dark:ring-positive/25'
-        : 'bg-caution/10 text-caution ring-caution/20 dark:bg-caution/15 dark:text-amber-400 dark:ring-caution/25'
+        ? 'bg-positive/10 text-emerald-800 ring-positive/20 dark:bg-positive/15 dark:text-emerald-400 dark:ring-positive/25'
+        : 'bg-caution/10 text-amber-800 ring-caution/20 dark:bg-caution/15 dark:text-amber-400 dark:ring-caution/25'
     }`}>
       {checked ? 'Checked' : 'Not confirmed'}
     </span>

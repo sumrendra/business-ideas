@@ -4,7 +4,7 @@ import { useId, useRef, useState } from 'react'
 import type { Incentive, SectorKey } from '@/lib/incentives'
 import { incentiveFits } from '@/lib/idea-incentives'
 
-type State = { status: 'idle' | 'loading' | 'failed' } | { status: 'ready'; items: Incentive[] }
+type State = { status: 'idle' | 'loading' | 'failed' } | { status: 'ready'; items: Incentive[]; checkedOn: string }
 
 /**
  * `states` are the ones with something to show for these sectors. The full list
@@ -22,10 +22,11 @@ export default function StateIncentives({ states, sectors }: { states: string[];
     if (!state) return setData({ status: 'idle' })
     setData({ status: 'loading' })
     try {
-      const { INCENTIVES } = await import('@/lib/incentives')
+      const { INCENTIVES, INCENTIVES_CHECKED } = await import('@/lib/incentives')
       if (latest.current !== state) return
       setData({
         status: 'ready',
+        checkedOn: INCENTIVES_CHECKED,
         items: INCENTIVES.filter((i) => i.state === state && incentiveFits(i, sectors)),
       })
     } catch {
@@ -55,13 +56,17 @@ export default function StateIncentives({ states, sectors }: { states: string[];
               {data.items.map((i) => (
                 <li key={i.id} className="py-3">
                   <p className="font-semibold text-ink dark:text-paper-dark">{i.name}</p>
+                  <p className={`mt-0.5 font-medium ${i.status === 'checked' ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-400'}`}>
+                    {i.status === 'checked' ? 'Checked' : 'Not confirmed'}
+                  </p>
                   <p className="mt-0.5">{i.amount}</p>
                   <p className="mt-0.5">Who: {i.eligibility}</p>
+                  {i.note && <p className="mt-0.5">Note: {i.note}</p>}
                   <a href={i.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-[44px] items-center text-brand-600 underline dark:text-indigo-400">{i.policyName}</a>
                 </li>
               ))}
             </ul>
-            <p className="mt-2">We have not checked this list recently, and some policies may have ended. Confirm on the linked page before you count on the money.</p>
+            <p className="mt-2">&quot;Checked&quot; means we confirmed the terms in an official document on {data.checkedOn}. Policies change, so confirm with the state industries department or your District Industries Centre before you count on the money.</p>
           </>
         )}
       </div>
