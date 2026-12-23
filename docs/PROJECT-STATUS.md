@@ -71,6 +71,8 @@ Expected on the service: `SANITY_API_TOKEN`, `SANITY_WEBHOOK_SECRET`, `SANITY_WR
 | Change flow | branch → `npx tsc --noEmit && npm run build` → PR (CI green) → merge → Cloud Build → confirm check-run → smoke test. See `CLAUDE.md`. |
 | Merge authority | Owner said (2026-12-12) merging to `main` to test the pipeline is fine. Still prefer PR + green CI. |
 
+**Idea pages (23 Dec 2026).** The layout is `components/idea/IdeaDetail.tsx`: key figures, costs, profit calculator, licences, loans, first steps, demand, competitors, risks, sources. An idea without the new fields shows its older estimates, labelled as estimates. To publish a researched idea, fill in `cost_breakup`, `calculator`, `sources`, `checked_by` and `checked_on` in the Studio. A cost line without a source link shows as "Our estimate".
+
 ## 4. Where things live
 
 | Thing | Location |

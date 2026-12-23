@@ -21,8 +21,9 @@ export default function HowWeResearchPage() {
       intro="Some of what you read here comes from official sources, and some of it is our own estimate. This page explains which is which."
     >
       <InfoSection title="Idea pages">
-        <p>Setup costs, monthly revenue, margins and break-even times are estimates. We have not measured them at real businesses. Your figures will depend on your city, scale, suppliers and how well the business is run.</p>
-        <p>Before you spend money, get at least two local quotes for your biggest costs and speak to someone already running a similar business.</p>
+        <p>Unless a figure links to its source, it is our estimate. That includes setup costs, monthly sales, margins and the time to earn your money back. We have not measured them at real businesses.</p>
+        <p>We are adding cost tables with a source beside each line, one idea at a time. A line without a link says &quot;Our estimate&quot;.</p>
+        <p>The profit calculator opens with our estimates where we have them. Replace them with your own. Before you spend money, get at least two local quotes for your biggest costs and speak to someone already running a similar business.</p>
       </InfoSection>
 
       <InfoSection title="Licences and registrations">
@@ -36,10 +37,6 @@ export default function HowWeResearchPage() {
 
       <InfoSection title="Startup profiles">
         <p>Profiles use public information. Where the company history is taken from Wikipedia, the page says so and links to the original article. Funding and revenue figures can be out of date.</p>
-      </InfoSection>
-
-      <InfoSection title="Search demand charts">
-        <p>Charts come from Google Trends. They show how interest in a search term rises and falls compared with its own peak. They do not show the number of searches or customers.</p>
       </InfoSection>
 
       <InfoSection title="How we use AI">

@@ -1,7 +1,7 @@
 // Limits for the central schemes quoted across the site. Change them here only.
 // Checked 22 December 2026 against the sources beside each entry.
 //
-// Wording for the schemes below lives in components/SchemesFinder.tsx. Sources:
+// Wording for the schemes below lives in lib/scheme-list.ts. Sources:
 //   Stand-Up India  https://www.pib.gov.in/PressReleasePage.aspx?PRID=2334978
 //   PM SVANidhi     https://www.pmindia.gov.in/?p=16675289
 //   Startup India   https://pib.gov.in/PressReleasePage.aspx?PRID=2224069
