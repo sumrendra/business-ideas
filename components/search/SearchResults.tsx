@@ -3,8 +3,8 @@
 import { Command } from 'cmdk'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import type { FuseResult } from 'fuse.js'
-import { getTitleHighlight, type HighlightSegment } from '@/lib/search/highlight'
+import { highlightWords, type HighlightSegment } from '@/lib/search/highlight'
+import type { SearchHit } from '@/lib/search/rank'
 import type {
   FilterSearchDoc,
   IdeaSearchDoc,
@@ -107,11 +107,11 @@ function IdeaRow({
   result,
   onSelect,
 }: {
-  result: FuseResult<IdeaSearchDoc>
+  result: SearchHit<IdeaSearchDoc>
   onSelect: () => void
 }) {
   const router = useRouter()
-  const segs = getTitleHighlight(result)
+  const segs = highlightWords(result.item.title, result.matched)
   return (
     <Command.Item
       value={`idea:${result.item.slug}:${result.item.title}`}
@@ -149,11 +149,11 @@ function PostRow({
   result,
   onSelect,
 }: {
-  result: FuseResult<PostSearchDoc>
+  result: SearchHit<PostSearchDoc>
   onSelect: () => void
 }) {
   const router = useRouter()
-  const segs = getTitleHighlight(result)
+  const segs = highlightWords(result.item.title, result.matched)
   return (
     <Command.Item
       value={`post:${result.item.slug}:${result.item.title}`}
@@ -185,11 +185,11 @@ function ToolRow({
   result,
   onSelect,
 }: {
-  result: FuseResult<ToolSearchDoc>
+  result: SearchHit<ToolSearchDoc>
   onSelect: () => void
 }) {
   const router = useRouter()
-  const segs = getTitleHighlight(result)
+  const segs = highlightWords(result.item.title, result.matched)
   return (
     <Command.Item
       value={`tool:${result.item.slug}:${result.item.title}`}
@@ -217,12 +217,13 @@ function FilterRow({
   result,
   onSelect,
 }: {
-  result: FuseResult<FilterSearchDoc>
+  result: SearchHit<FilterSearchDoc>
   onSelect: () => void
 }) {
   const router = useRouter()
-  const segs = getTitleHighlight(result)
+  const segs = highlightWords(result.item.title, result.matched)
   const filterTypeLabel = {
+    category: 'Category',
     industry: 'Industry',
     budget: 'Budget',
     difficulty: 'Difficulty',
@@ -255,10 +256,10 @@ function FilterRow({
           {filterTypeLabel}: <Highlight segments={segs} />
         </p>
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-          Jump to filter
+          {result.item.filterKind === 'category' ? 'See ideas and compare costs' : 'Jump to filter'}
         </p>
       </div>
-      <Chip tone="slate">Filter</Chip>
+      <Chip tone="slate">{result.item.filterKind === 'category' ? 'Page' : 'Filter'}</Chip>
     </Command.Item>
   )
 }
@@ -444,7 +445,7 @@ export function SearchResults({
     )
   }
 
-  const hasFuseHits =
+  const hasHits =
     sections.ideas.length +
       sections.posts.length +
       sections.tools.length +
@@ -452,23 +453,24 @@ export function SearchResults({
     0
   const hasDeep = sections.deepIdeas.length + sections.deepPosts.length > 0
 
+  const ideas = sections.ideas.length > 0 && (
+    <Command.Group key="ideas" heading="Business ideas">
+      {sections.ideas.map((r) => (
+        <IdeaRow key={r.item.slug} result={r} onSelect={onSelectAction} />
+      ))}
+    </Command.Group>
+  )
+  const blogPosts = sections.posts.length > 0 && (
+    <Command.Group key="posts" heading="Blog posts">
+      {sections.posts.map((r) => (
+        <PostRow key={r.item.slug} result={r} onSelect={onSelectAction} />
+      ))}
+    </Command.Group>
+  )
+
   return (
     <div className="space-y-1 py-2">
-      {sections.ideas.length > 0 && (
-        <Command.Group heading="Business ideas">
-          {sections.ideas.map((r) => (
-            <IdeaRow key={r.item.slug} result={r} onSelect={onSelectAction} />
-          ))}
-        </Command.Group>
-      )}
-
-      {sections.posts.length > 0 && (
-        <Command.Group heading="Blog posts">
-          {sections.posts.map((r) => (
-            <PostRow key={r.item.slug} result={r} onSelect={onSelectAction} />
-          ))}
-        </Command.Group>
-      )}
+      {sections.postsFirst ? [blogPosts, ideas] : [ideas, blogPosts]}
 
       {sections.tools.length > 0 && (
         <Command.Group heading="Tools">
@@ -479,29 +481,17 @@ export function SearchResults({
       )}
 
       {sections.filters.length > 0 && (
-        <Command.Group heading="Jump to filter">
+        <Command.Group heading="Browse ideas">
           {sections.filters.map((r) => (
             <FilterRow key={r.item.slug} result={r} onSelect={onSelectAction} />
           ))}
         </Command.Group>
       )}
 
-      {!hasFuseHits && (
+      {!hasHits && (
         <>
-          {sections.didYouMean.length > 0 && (
-            <Command.Group heading="Did you mean">
-              {sections.didYouMean.map((d) => (
-                <FilterRow
-                  key={d.slug}
-                  result={{ item: d, refIndex: 0, matches: [] }}
-                  onSelect={onSelectAction}
-                />
-              ))}
-            </Command.Group>
-          )}
-
           {sections.loadingDeep && (
-            <Command.Group heading="Deep matches">
+            <Command.Group heading="Looking further">
               <div className="space-y-2 px-3 py-2">
                 {[0, 1].map((i) => (
                   <div
@@ -522,14 +512,14 @@ export function SearchResults({
           {hasDeep && (
             <>
               {sections.deepIdeas.length > 0 && (
-                <Command.Group heading="Deep matches — ideas">
+                <Command.Group heading="More ideas">
                   {sections.deepIdeas.map((h) => (
                     <DeepIdeaRow key={h.slug} hit={h} onSelect={onSelectAction} />
                   ))}
                 </Command.Group>
               )}
               {sections.deepPosts.length > 0 && (
-                <Command.Group heading="Deep matches — blog">
+                <Command.Group heading="More blog posts">
                   {sections.deepPosts.map((h) => (
                     <DeepPostRow key={h.slug} hit={h} onSelect={onSelectAction} />
                   ))}

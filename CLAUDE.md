@@ -58,7 +58,7 @@ Server-rendered Next.js; no client-side data fetching for content. Sanity is the
 - `lib/sanity/{queries,types,client,image}.ts` — GROQ, TS types + enum label maps, clients, image URLs.
 - `lib/<tool>/` — per-tool data & logic (gap-engine, local-radar, msme, dpiit, tender-search, signal-radar, sector-pulse, trends, tools/*-data.ts static datasets).
 - `sanity/schemas/` — `businessIdea`, `post`, `startup`, `startupFounder`, `feedback`. Enum values here **must match** the string literals/label maps in `lib/sanity/types.ts`.
-- `components/` — UI; `components/search/` is the ⌘K global search (Fuse.js over `/api/search-index`).
+- `components/` — UI; `components/search/` is the ⌘K global search (word ranking in `lib/search/rank.ts` over `/api/search-index`).
 - `scripts/` — one-off Node ESM scripts (seeding, scraping, ingestion). **Not part of the runtime or Docker build.** Need `SANITY_WRITE_TOKEN`.
 
 ### Conventions

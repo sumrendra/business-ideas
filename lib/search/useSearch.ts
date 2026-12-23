@@ -1,16 +1,8 @@
 'use client'
 
-import Fuse, { type FuseResult } from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildFuse } from './fuse'
-import type {
-  FilterSearchDoc,
-  IdeaSearchDoc,
-  PostSearchDoc,
-  SearchDoc,
-  SearchIndex,
-  ToolSearchDoc,
-} from './types'
+import { buildSearcher, NO_RESULTS, type RankedResults } from './rank'
+import type { IdeaSearchDoc, SearchIndex } from './types'
 
 interface DeepHit {
   slug: string
@@ -26,17 +18,11 @@ interface DeepResponse {
   posts: DeepHit[]
 }
 
-export interface SearchSections {
+export interface SearchSections extends RankedResults {
   query: string
-  ideas: FuseResult<IdeaSearchDoc>[]
-  posts: FuseResult<PostSearchDoc>[]
-  tools: FuseResult<ToolSearchDoc>[]
-  filters: FuseResult<FilterSearchDoc>[]
   deepIdeas: DeepHit[]
   deepPosts: DeepHit[]
   loadingDeep: boolean
-  /** Closest industry suggestions when nothing matched */
-  didYouMean: FilterSearchDoc[]
   /** Fallback ideas (featured) to surface when zero matches */
   fallbackIdeas: IdeaSearchDoc[]
   isEmpty: boolean
@@ -65,7 +51,7 @@ async function fetchIndex(): Promise<SearchIndex> {
   if (w[INDEX_CACHE_KEY]) return w[INDEX_CACHE_KEY]!
   if (w[INDEX_FETCH_LIMITER]) return w[INDEX_FETCH_LIMITER]!
 
-  const inflight = fetch('/api/search-index', { cache: 'force-cache' })
+  const inflight = fetch('/api/search-index')
     .then((r) => r.json() as Promise<SearchIndex>)
     .then((data) => {
       w[INDEX_CACHE_KEY] = data
@@ -80,7 +66,7 @@ async function fetchIndex(): Promise<SearchIndex> {
 
 export function useSearchIndex(enabled: boolean = true): {
   index: SearchIndex | null
-  fuse: Fuse<SearchDoc> | null
+  search: ((query: string) => RankedResults) | null
   loading: boolean
 } {
   const [index, setIndex] = useState<SearchIndex | null>(() => getCachedIndex())
@@ -106,60 +92,25 @@ export function useSearchIndex(enabled: boolean = true): {
     }
   }, [enabled, index])
 
-  const fuse = useMemo(() => (index ? buildFuse(index) : null), [index])
+  const search = useMemo(() => (index ? buildSearcher(index) : null), [index])
 
-  return { index, fuse, loading }
-}
-
-const MAX_PER_GROUP = 5
-
-function splitResults(results: FuseResult<SearchDoc>[]) {
-  const ideas: FuseResult<IdeaSearchDoc>[] = []
-  const posts: FuseResult<PostSearchDoc>[] = []
-  const tools: FuseResult<ToolSearchDoc>[] = []
-  const filters: FuseResult<FilterSearchDoc>[] = []
-
-  for (const r of results) {
-    switch (r.item.kind) {
-      case 'idea':
-        if (ideas.length < MAX_PER_GROUP) ideas.push(r as FuseResult<IdeaSearchDoc>)
-        break
-      case 'post':
-        if (posts.length < MAX_PER_GROUP) posts.push(r as FuseResult<PostSearchDoc>)
-        break
-      case 'tool':
-        if (tools.length < MAX_PER_GROUP) tools.push(r as FuseResult<ToolSearchDoc>)
-        break
-      case 'filter':
-        if (filters.length < 3) filters.push(r as FuseResult<FilterSearchDoc>)
-        break
-    }
-  }
-  return { ideas, posts, tools, filters }
+  return { index, search, loading }
 }
 
 export function useSearch(query: string, enabled: boolean = true): SearchSections {
-  const { index, fuse } = useSearchIndex(enabled)
+  const { index, search } = useSearchIndex(enabled)
   const [deep, setDeep] = useState<DeepResponse>({ ideas: [], posts: [] })
   const [loadingDeep, setLoadingDeep] = useState(false)
   const lastDeepKey = useRef<string>('')
 
   const trimmed = query.trim()
 
-  const { ideas, posts, tools, filters } = useMemo(() => {
-    if (!fuse || !trimmed) {
-      return {
-        ideas: [] as FuseResult<IdeaSearchDoc>[],
-        posts: [] as FuseResult<PostSearchDoc>[],
-        tools: [] as FuseResult<ToolSearchDoc>[],
-        filters: [] as FuseResult<FilterSearchDoc>[],
-      }
-    }
-    const raw = fuse.search(trimmed, { limit: 30 })
-    return splitResults(raw)
-  }, [fuse, trimmed])
+  const { ideas, posts, tools, filters, postsFirst } = useMemo(
+    () => (search && trimmed ? search(trimmed) : NO_RESULTS),
+    [search, trimmed],
+  )
 
-  const fuseHitCount = ideas.length + posts.length + tools.length + filters.length
+  const hitCount = ideas.length + posts.length + tools.length + filters.length
 
   useEffect(() => {
     if (!trimmed || trimmed.length < 4) {
@@ -168,7 +119,7 @@ export function useSearch(query: string, enabled: boolean = true): SearchSection
       lastDeepKey.current = ''
       return
     }
-    if (fuseHitCount > 0) {
+    if (!search || hitCount > 0) {
       setDeep({ ideas: [], posts: [] })
       setLoadingDeep(false)
       return
@@ -198,30 +149,18 @@ export function useSearch(query: string, enabled: boolean = true): SearchSection
       cancelled = true
       clearTimeout(handle)
     }
-  }, [trimmed, fuseHitCount])
-
-  const didYouMean = useMemo<FilterSearchDoc[]>(() => {
-    if (!index || !trimmed || fuseHitCount > 0) return []
-    const industryDocs = index.filters.filter((f) => f.filterKind === 'industry')
-    const localFuse = new Fuse(industryDocs, {
-      keys: ['label'],
-      threshold: 0.5,
-      ignoreLocation: true,
-      minMatchCharLength: 2,
-    })
-    return localFuse.search(trimmed).slice(0, 3).map((r) => r.item)
-  }, [index, trimmed, fuseHitCount])
+  }, [search, trimmed, hitCount])
 
   const fallbackIdeas = useMemo<IdeaSearchDoc[]>(() => {
     if (!index) return []
-    if (trimmed && fuseHitCount > 0) return []
+    if (trimmed && hitCount > 0) return []
     return index.ideas
       .filter((i) => i.featured)
       .slice(0, trimmed ? 4 : 6)
-  }, [index, trimmed, fuseHitCount])
+  }, [index, trimmed, hitCount])
 
   const totalMatches =
-    fuseHitCount + deep.ideas.length + deep.posts.length
+    hitCount + deep.ideas.length + deep.posts.length
 
   return {
     query: trimmed,
@@ -229,10 +168,10 @@ export function useSearch(query: string, enabled: boolean = true): SearchSection
     posts,
     tools,
     filters,
+    postsFirst,
     deepIdeas: deep.ideas,
     deepPosts: deep.posts,
     loadingDeep,
-    didYouMean,
     fallbackIdeas,
     isEmpty: trimmed.length === 0,
     totalMatches,

@@ -31,7 +31,7 @@ export interface ToolSearchDoc {
   keywords: string[]
 }
 
-export type FilterKind = 'industry' | 'budget' | 'difficulty' | 'stage'
+export type FilterKind = 'category' | 'industry' | 'budget' | 'difficulty' | 'stage'
 
 export interface FilterSearchDoc {
   kind: 'filter'
