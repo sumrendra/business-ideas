@@ -47,6 +47,7 @@ export function GlobalSearchInline({
 }: GlobalSearchInlineProps) {
   const router = useRouter()
   const [query, setQuery] = useState('')
+  const [highlighted, setHighlighted] = useState('')
   const [open, setOpen] = useState(false)
   const { recent, push, clear } = useRecentSearches()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -92,6 +93,8 @@ export function GlobalSearchInline({
         shouldFilter={false}
         loop
         label="Search"
+        value={highlighted}
+        onValueChange={setHighlighted}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
             setOpen(false)
@@ -151,6 +154,8 @@ export function GlobalSearchInline({
             <Command.List className="max-h-[60vh] overflow-y-auto p-2">
               <SearchResults
                 query={query}
+                highlighted={highlighted}
+                onHighlightAction={setHighlighted}
                 onSelectAction={() => closeAndRecord(query)}
                 recent={recent}
                 onRecentSelectAction={(q) => {
@@ -180,6 +185,7 @@ export function GlobalSearchPalette() {
   const router = useRouter()
   const { open, setOpen } = useSearchPalette()
   const [query, setQuery] = useState('')
+  const [highlighted, setHighlighted] = useState('')
   const { recent, push, clear } = useRecentSearches()
 
   useEffect(() => {
@@ -213,6 +219,8 @@ export function GlobalSearchPalette() {
       open={open}
       onOpenChange={setOpen}
       label="Global search"
+      value={highlighted}
+      onValueChange={setHighlighted}
       shouldFilter={false}
       loop
       overlayClassName="fixed inset-0 z-[99] bg-slate-950/40 backdrop-blur-sm bi-search-overlay"
@@ -245,6 +253,8 @@ export function GlobalSearchPalette() {
       <Command.List className="max-h-[60vh] overflow-y-auto p-2">
         <SearchResults
           query={query}
+          highlighted={highlighted}
+          onHighlightAction={setHighlighted}
           onSelectAction={() => closeAndRecord(query)}
           recent={recent}
           onRecentSelectAction={(q) => setQuery(q)}
